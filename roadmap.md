@@ -1,5 +1,5 @@
-# Mejoras en gestión de usuarios
+# Inicio gestionado desde el panel
 
-- [x] Mostrar el motivo real de los errores, incluyendo contraseñas vulnerables, sin desactivar protecciones.
-- [x] Aclarar que el campo de nueva contraseña vacío conserva la actual.
-- [x] Verificar el manejo de errores y el formulario; guardar los cambios. Cinco pruebas pasaron; formulario autenticado comprobado con rechazo simulado sin modificar cuentas.
+- [x] Textos, orden y visibilidad de las secciones del inicio editables (módulo "Secciones de inicio").
+- [x] Ocultar secciones sin elementos activos en lugar de mostrar ejemplos (confirmado por el usuario).
+- [ ] Pendiente del usuario: activar la maquinaria y cargar fotos de vehículos y proyectos desde el panel.

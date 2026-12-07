@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useProjects } from "@/hooks/useSiteData";
+import { useHomeSection, SHOW_EXAMPLES_WHEN_EMPTY } from "@/hooks/useHomeSections";
 import { useLocalizedField } from "@/lib/i18nField";
 import project1 from "@/assets/project-1.jpg";
 import project2 from "@/assets/project-2.jpg";
@@ -37,17 +38,20 @@ const ProjectsSection = () => {
   const tr = useLocalizedField();
 
   // Use database projects if available, otherwise use defaults
-  const projects = dbProjects.length > 0 ? dbProjects : defaultProjects;
+  const projects = dbProjects.length > 0 ? dbProjects : SHOW_EXAMPLES_WHEN_EMPTY ? defaultProjects : [];
+  const section = useHomeSection("projects");
+
+  if (projects.length === 0) return null;
 
   return (
     <section id="projects" className="py-24 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-heading font-bold mb-4 tracking-wide text-foreground">
-            NUESTROS PROYECTOS
+            {section.title}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Descubre algunos de nuestros proyectos más destacados que demuestran nuestra capacidad y experiencia.
+            {section.subtitle}
           </p>
         </div>
 
@@ -85,7 +89,7 @@ const ProjectsSection = () => {
             onClick={() => navigate("/proyectos")}
             className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-heading font-semibold rounded-full hover:bg-primary/90 transition-all duration-300 hover:gap-4"
           >
-            Ver Todos los Proyectos
+            {section.button_label}
             <ArrowRight className="h-5 w-5" />
           </button>
         </div>

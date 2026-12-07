@@ -7,6 +7,7 @@ import { Textarea } from "./ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useContactInfo } from "@/hooks/useSiteData";
+import { useHomeSection } from "@/hooks/useHomeSections";
 import { useLocalizedField } from "@/lib/i18nField";
 import { supabase } from "@/integrations/supabase/client";
 import { getThrottleWait, markSubmitted } from "@/lib/throttle";
@@ -32,6 +33,7 @@ const Contact = () => {
   const { ref: contentRef, isVisible: contentVisible } = useScrollAnimation(0.1);
   const { data: contactInfo } = useContactInfo();
   const tr = useLocalizedField();
+  const section = useHomeSection("contact");
   
   const [formData, setFormData] = useState({
     name: "",
@@ -149,10 +151,10 @@ const Contact = () => {
           className={`text-center mb-16 opacity-0 ${titleVisible ? "animate-fade-in" : ""}`}
         >
           <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4 tracking-wide">
-            CONTÁCTANOS
+            {section.title}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Estamos listos para hacer realidad tu próximo proyecto
+            {section.subtitle}
           </p>
         </div>
 
@@ -265,7 +267,7 @@ const Contact = () => {
                   disabled={isSubmitting}
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading tracking-wider"
                 >
-                  {isSubmitting ? "ENVIANDO..." : "ENVIAR MENSAJE"}
+                  {isSubmitting ? "ENVIANDO..." : section.button_label}
                 </Button>
               </form>
             </CardContent>

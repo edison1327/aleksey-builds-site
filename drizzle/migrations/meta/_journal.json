@@ -8,6 +8,13 @@
       "when": 1796667983007,
       "tag": "0000_harden_selected_public_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796676946395,
+      "tag": "0001_create_home_sections",
+      "breakpoints": true
     }
   ]
 }

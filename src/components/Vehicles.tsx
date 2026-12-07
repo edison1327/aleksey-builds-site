@@ -5,6 +5,7 @@ import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { Link, useNavigate } from "react-router-dom";
 import ParallaxImage from "./ParallaxImage";
 import { useVehicles } from "@/hooks/useSiteData";
+import { useHomeSection, SHOW_EXAMPLES_WHEN_EMPTY } from "@/hooks/useHomeSections";
 import { useLocalizedField } from "@/lib/i18nField";
 
 import fordTransit from "@/assets/ford-transit.jpg";
@@ -44,7 +45,10 @@ const Vehicles = () => {
   const tr = useLocalizedField();
 
   // Use database vehicles if available, otherwise use defaults
-  const vehicles = dbVehicles.length > 0 ? dbVehicles : defaultVehicles;
+  const vehicles = dbVehicles.length > 0 ? dbVehicles : SHOW_EXAMPLES_WHEN_EMPTY ? defaultVehicles : [];
+  const section = useHomeSection("vehicles");
+
+  if (vehicles.length === 0) return null;
 
   return (
     <section id="vehicles" className="py-24 bg-background">
@@ -58,11 +62,11 @@ const Vehicles = () => {
               <Truck className="h-6 w-6 text-primary" />
             </div>
             <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground tracking-wide">
-              ALQUILER VEHÍCULOS
+              {section.title}
             </h2>
           </div>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Flota de vehículos comerciales para todas sus necesidades de transporte
+            {section.subtitle}
           </p>
         </div>
 
@@ -117,7 +121,7 @@ const Vehicles = () => {
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-heading tracking-wider px-8"
             >
-              VER MÁS VEHÍCULOS
+              {section.button_label}
             </Button>
           </Link>
         </div>

@@ -5,6 +5,7 @@ import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { Link, useNavigate } from "react-router-dom";
 import ParallaxImage from "./ParallaxImage";
 import { useMachinery } from "@/hooks/useSiteData";
+import { useHomeSection, SHOW_EXAMPLES_WHEN_EMPTY } from "@/hooks/useHomeSections";
 import { useLocalizedField } from "@/lib/i18nField";
 import { useTranslation } from "react-i18next";
 
@@ -46,7 +47,10 @@ const Machinery = () => {
   const { t } = useTranslation();
 
   // Use database machinery if available, otherwise use defaults
-  const machinery = dbMachinery.length > 0 ? dbMachinery : defaultMachinery;
+  const machinery = dbMachinery.length > 0 ? dbMachinery : SHOW_EXAMPLES_WHEN_EMPTY ? defaultMachinery : [];
+  const section = useHomeSection("machinery");
+
+  if (machinery.length === 0) return null;
 
   return (
     <section id="machinery" className="py-24 bg-secondary text-secondary-foreground">
@@ -60,11 +64,11 @@ const Machinery = () => {
               <Settings className="h-6 w-6 text-primary" />
             </div>
             <h2 className="text-4xl md:text-5xl font-heading font-bold tracking-wide">
-              MAQUINARIA PESADA
+              {section.title}
             </h2>
           </div>
           <p className="text-lg text-secondary-foreground/80 max-w-2xl mx-auto">
-            Alquiler de equipos de última generación para proyectos de cualquier escala
+            {section.subtitle}
           </p>
         </div>
 
@@ -119,7 +123,7 @@ const Machinery = () => {
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-heading tracking-wider px-8"
             >
-              VER MÁS MAQUINARIA
+              {section.button_label}
             </Button>
           </Link>
         </div>

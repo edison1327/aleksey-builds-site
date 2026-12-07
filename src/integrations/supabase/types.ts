@@ -1619,6 +1619,40 @@ export type Database = {
         }
         Relationships: []
       }
+      home_sections: {
+        Row: {
+          button_label: string
+          extra: NonNullable<Json>
+          is_visible: boolean
+          key: string
+          sort_order: number
+          subtitle: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          button_label?: string
+          extra?: NonNullable<Json>
+          is_visible?: boolean
+          key: string
+          sort_order?: number
+          subtitle?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          button_label?: string
+          extra?: NonNullable<Json>
+          is_visible?: boolean
+          key?: string
+          sort_order?: number
+          subtitle?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       inspection_responses: {
         Row: {
           created_at: string

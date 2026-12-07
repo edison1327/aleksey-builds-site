@@ -12,12 +12,27 @@ import SplashScreen from "@/components/SplashScreen";
 import ScrollToTop from "@/components/ScrollToTop";
 import SkipToContent from "@/components/SkipToContent";
 import SEO from "@/components/SEO";
+import { HOME_SECTION_DEFAULTS, useHomeSections, type HomeSectionKey } from "@/hooks/useHomeSections";
+
+const SECTION_COMPONENTS: Record<HomeSectionKey, () => JSX.Element | null> = {
+  services: Services,
+  vehicles: Vehicles,
+  machinery: Machinery,
+  projects: ProjectsSection,
+  testimonials: Testimonials,
+  cta: CallToAction,
+  contact: Contact,
+};
 
 const Index = () => {
   const [showSplash, setShowSplash] = useState(() => {
     // Solo mostrar splash si no se ha visto en esta sesión
     return !sessionStorage.getItem("splashShown");
   });
+
+  // Order and visibility of the sections come from the panel ("Secciones de inicio").
+  const { data: savedSections } = useHomeSections();
+  const sections = (savedSections ?? Object.values(HOME_SECTION_DEFAULTS)).filter((s) => s.is_visible);
 
   const handleSplashComplete = () => {
     sessionStorage.setItem("splashShown", "true");
@@ -38,13 +53,10 @@ const Index = () => {
       
       <main id="main-content">
         <Hero />
-        <Services />
-        <Vehicles />
-        <Machinery />
-        <ProjectsSection />
-        <Testimonials />
-        <CallToAction />
-        <Contact />
+        {sections.map(({ key }) => {
+          const Section = SECTION_COMPONENTS[key];
+          return <Section key={key} />;
+        })}
       </main>
       <Footer />
       <ScrollToTop />

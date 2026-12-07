@@ -5,6 +5,7 @@ import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useTestimonials, useHeroContent } from "@/hooks/useSiteData";
+import { useHomeSection, SHOW_EXAMPLES_WHEN_EMPTY } from "@/hooks/useHomeSections";
 import { useLocalizedField } from "@/lib/i18nField";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -69,11 +70,12 @@ const getAvatarColor = (name: string) => {
 
 const TestimonialsStats = () => {
   const { data: heroData } = useHeroContent();
+  const { extra } = useHomeSection("testimonials");
 
   const stats = [
-    { value: `${heroData?.clients_percentage || 98}%`, label: "Clientes Satisfechos" },
-    { value: `${heroData?.projects_count || 150}+`, label: "Proyectos Completados" },
-    { value: `${heroData?.years_count || 10}+`, label: "Años de Experiencia" },
+    { value: `${heroData?.clients_percentage || 98}%`, label: extra.stat_clients },
+    { value: `${heroData?.projects_count || 150}+`, label: extra.stat_projects },
+    { value: `${heroData?.years_count || 10}+`, label: extra.stat_years },
   ];
 
   return (
@@ -101,7 +103,8 @@ const Testimonials = () => {
   const tr = useLocalizedField();
   
   // Use database testimonials if available, otherwise use defaults
-  const testimonials = dbTestimonials.length > 0 ? dbTestimonials : defaultTestimonials;
+  const testimonials = dbTestimonials.length > 0 ? dbTestimonials : SHOW_EXAMPLES_WHEN_EMPTY ? defaultTestimonials : [];
+  const section = useHomeSection("testimonials");
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { 
       loop: true, 
@@ -160,6 +163,8 @@ const Testimonials = () => {
     };
   }, [testimonials]);
 
+  if (testimonials.length === 0) return null;
+
   return (
     <section className="py-24 bg-gradient-to-b from-background to-secondary/30 overflow-hidden">
       <Helmet>
@@ -178,11 +183,11 @@ const Testimonials = () => {
               <Quote className="h-6 w-6 text-primary" />
             </div>
             <h2 className="text-4xl md:text-5xl font-heading font-bold text-foreground tracking-wide">
-              TESTIMONIOS
+              {section.title}
             </h2>
           </div>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Lo que dicen nuestros clientes sobre nuestra experiencia trabajando juntos
+            {section.subtitle}
           </p>
         </div>
 
