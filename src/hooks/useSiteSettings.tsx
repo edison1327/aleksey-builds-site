@@ -16,6 +16,9 @@ interface SiteSettings {
   footer_copyright_en: string | null;
   site_url: string | null;
   favicon_url: string | null;
+  preloader_text: string | null;
+  preloader_logo_url: string | null;
+  preloader_duration_ms: number;
   created_at: string;
   updated_at: string;
 }

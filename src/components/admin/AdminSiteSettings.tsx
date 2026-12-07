@@ -9,6 +9,14 @@ import { Loader2, Save, ImageIcon, Sun, Moon, Layout } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import ImageUpload from "./ImageUpload";
 import { publishFavicon } from "@/lib/faviconPublish";
+import { Preloader } from "@/components/Preloader";
+import {
+  PRELOADER_DEFAULTS,
+  PRELOADER_MAX_MS,
+  PRELOADER_MIN_MS,
+  PRELOADER_TEXT_MAX,
+  clampPreloaderDuration,
+} from "@/lib/preloaderSettings";
 
 const AdminSiteSettings = () => {
   const { data: settings, isLoading } = useSiteSettings();
@@ -28,7 +36,13 @@ const AdminSiteSettings = () => {
     footer_copyright_en: "",
     site_url: "",
     favicon_url: "",
+    preloader_text: "",
+    preloader_logo_url: "",
   });
+  // Seconds, as typed; converted and limited when saving.
+  const [preloaderSeconds, setPreloaderSeconds] = useState(String(PRELOADER_DEFAULTS.durationMs / 1000));
+  const [previewing, setPreviewing] = useState(false);
+  const preloaderMs = clampPreloaderDuration(parseFloat(preloaderSeconds.replace(",", ".")) * 1000);
 
   useEffect(() => {
     if (settings) {
@@ -46,7 +60,10 @@ const AdminSiteSettings = () => {
         footer_copyright_en: settings.footer_copyright_en || "",
         site_url: settings.site_url || "",
         favicon_url: settings.favicon_url || "",
+        preloader_text: settings.preloader_text ?? "",
+        preloader_logo_url: settings.preloader_logo_url || "",
       });
+      setPreloaderSeconds(String(clampPreloaderDuration(settings.preloader_duration_ms) / 1000));
     }
   }, [settings]);
 
@@ -65,7 +82,11 @@ const AdminSiteSettings = () => {
         footer_logo_url_dark: formData.footer_logo_url_dark || null,
         site_url: formData.site_url || null,
         favicon_url: formData.favicon_url || null,
+        preloader_text: formData.preloader_text.trim(),
+        preloader_logo_url: formData.preloader_logo_url || null,
+        preloader_duration_ms: preloaderMs,
       });
+      setPreloaderSeconds(String(preloaderMs / 1000));
       toast.success("Configuración actualizada correctamente");
     } catch (error) {
       console.error("Error updating settings:", error);
@@ -83,6 +104,16 @@ const AdminSiteSettings = () => {
 
   return (
     <div className="space-y-6">
+      {previewing && (
+        <Preloader
+          override={{
+            text: formData.preloader_text.trim(),
+            logoUrl: formData.preloader_logo_url || null,
+            durationMs: preloaderMs,
+          }}
+          onDone={() => setPreviewing(false)}
+        />
+      )}
       <Card className="border-none shadow-lg">
         <CardHeader className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-t-xl">
           <CardTitle className="flex items-center gap-2">
@@ -248,6 +279,64 @@ const AdminSiteSettings = () => {
                   value={formData.footer_copyright || ""}
                   onChange={(e) => setFormData({ ...formData, footer_copyright: e.target.value })}
                 />
+              </div>
+            </div>
+
+            {/* Loading screen */}
+            <div className="space-y-4 pt-4">
+              <h3 className="text-lg font-semibold border-b pb-2">Pantalla de carga</h3>
+              <p className="text-sm text-muted-foreground">
+                Aparece al abrir cualquier página del sitio. No se muestra a quienes tienen activada la opción de
+                reducir el movimiento en su dispositivo.
+              </p>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Isotipo</Label>
+                  <ImageUpload
+                    value={formData.preloader_logo_url}
+                    onChange={(url) => setFormData({ ...formData, preloader_logo_url: url })}
+                    folder="logos"
+                    optimizeMaxDim={256}
+                    fit="contain"
+                    hint="Déjalo vacío para usar el isotipo animado de ALEKSEY."
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="preloader_text">Texto</Label>
+                    <Input
+                      id="preloader_text"
+                      value={formData.preloader_text}
+                      maxLength={PRELOADER_TEXT_MAX}
+                      onChange={(e) => setFormData({ ...formData, preloader_text: e.target.value })}
+                      placeholder="Cargando..."
+                    />
+                    <p className="text-xs text-muted-foreground">Déjalo vacío para mostrar solo el isotipo.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="preloader_duration">Duración (segundos)</Label>
+                    <Input
+                      id="preloader_duration"
+                      type="number"
+                      inputMode="decimal"
+                      min={PRELOADER_MIN_MS / 1000}
+                      max={PRELOADER_MAX_MS / 1000}
+                      step={0.1}
+                      value={preloaderSeconds}
+                      onChange={(e) => setPreloaderSeconds(e.target.value)}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Entre {PRELOADER_MIN_MS / 1000} y {PRELOADER_MAX_MS / 1000} segundos.
+                    </p>
+                  </div>
+
+                  <Button type="button" variant="outline" onClick={() => setPreviewing(true)}>
+                    Ver vista previa
+                  </Button>
+                </div>
               </div>
             </div>
 

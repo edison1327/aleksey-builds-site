@@ -58,8 +58,8 @@ const App = () => (
   <ErrorBoundary>
     <HelmetProvider>
       <ThemeProvider>
-        <Preloader minDuration={1400} />
         <QueryClientProvider client={queryClient}>
+          <Preloader />
           <AuthProvider>
             <TooltipProvider>
               <Toaster />

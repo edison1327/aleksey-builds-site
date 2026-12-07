@@ -4331,6 +4331,9 @@ export type Database = {
           id: string
           logo_url: string | null
           logo_url_dark: string | null
+          preloader_duration_ms: number
+          preloader_logo_url: string | null
+          preloader_text: string | null
           site_url: string | null
           tagline: string | null
           tagline_en: string | null
@@ -4350,6 +4353,9 @@ export type Database = {
           id?: string
           logo_url?: string | null
           logo_url_dark?: string | null
+          preloader_duration_ms?: number
+          preloader_logo_url?: string | null
+          preloader_text?: string | null
           site_url?: string | null
           tagline?: string | null
           tagline_en?: string | null
@@ -4368,6 +4374,9 @@ export type Database = {
           id?: string
           logo_url?: string | null
           logo_url_dark?: string | null
+          preloader_duration_ms?: number
+          preloader_logo_url?: string | null
+          preloader_text?: string | null
           site_url?: string | null
           tagline?: string | null
           tagline_en?: string | null
