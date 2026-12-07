@@ -16,6 +16,7 @@ import InstallAppBanner from "@/components/InstallAppBanner";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useSiteFavicon } from "@/hooks/useSiteFavicon";
 import StructuredData from "@/components/StructuredData";
+import { Preloader } from "@/components/Preloader";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,6 +58,7 @@ const App = () => (
   <ErrorBoundary>
     <HelmetProvider>
       <ThemeProvider>
+        <Preloader minDuration={1400} />
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <TooltipProvider>
