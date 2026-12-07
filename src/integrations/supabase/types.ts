@@ -4450,6 +4450,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           id: string
+          is_public: boolean
           is_scheduled: boolean
           resolved_at: string | null
           scheduled_end: string | null
@@ -4466,6 +4467,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          is_public?: boolean
           is_scheduled?: boolean
           resolved_at?: string | null
           scheduled_end?: string | null
@@ -4481,6 +4483,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          is_public?: boolean
           is_scheduled?: boolean
           resolved_at?: string | null
           scheduled_end?: string | null

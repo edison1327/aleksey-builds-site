@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Plus, ExternalLink, Trash2 } from "lucide-react";
 import { format } from "date-fns";
@@ -28,14 +30,32 @@ const STATUS_COLOR: Record<string, string> = {
   maintenance: "bg-blue-500",
 };
 
+interface StatusComponent {
+  id: string;
+  name: string;
+  description: string | null;
+  status: string;
+}
+
+interface StatusIncident {
+  id: string;
+  title: string;
+  description: string | null;
+  severity: string;
+  status: string;
+  resolved_at: string | null;
+  created_at: string;
+  is_public: boolean;
+}
+
 export default function AdminStatusManager() {
-  const [components, setComponents] = useState<any[]>([]);
-  const [incidents, setIncidents] = useState<any[]>([]);
+  const [components, setComponents] = useState<StatusComponent[]>([]);
+  const [incidents, setIncidents] = useState<StatusIncident[]>([]);
   const [uid, setUid] = useState<string | null>(null);
   const [newCompOpen, setNewCompOpen] = useState(false);
   const [newIncOpen, setNewIncOpen] = useState(false);
   const [compForm, setCompForm] = useState({ name: "", description: "", status: "operational" });
-  const [incForm, setIncForm] = useState({ title: "", description: "", severity: "minor", status: "investigating" });
+  const [incForm, setIncForm] = useState({ title: "", description: "", severity: "minor", status: "investigating", is_public: true });
 
   const load = async () => {
     const [{ data: c }, { data: i }] = await Promise.all([
@@ -79,9 +99,15 @@ export default function AdminStatusManager() {
     if (!incForm.title.trim()) return;
     const { error } = await supabase.from("status_incidents").insert({ ...incForm, created_by: uid });
     if (error) return toast.error(error.message);
-    setIncForm({ title: "", description: "", severity: "minor", status: "investigating" });
+    setIncForm({ title: "", description: "", severity: "minor", status: "investigating", is_public: true });
     setNewIncOpen(false);
     load();
+  };
+
+  const toggleIncidentVisibility = async (id: string, isPublic: boolean) => {
+    const { error } = await supabase.from("status_incidents").update({ is_public: isPublic }).eq("id", id);
+    if (error) toast.error(error.message);
+    else load();
   };
 
   const resolveIncident = async (id: string) => {
@@ -181,6 +207,14 @@ export default function AdminStatusManager() {
                     </SelectContent>
                   </Select>
                 </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="new-incident-public"
+                    checked={incForm.is_public}
+                    onCheckedChange={(checked) => setIncForm({ ...incForm, is_public: checked })}
+                  />
+                  <Label htmlFor="new-incident-public">Visible en el portal público</Label>
+                </div>
               </div>
               <DialogFooter><Button onClick={createIncident}>Crear</Button></DialogFooter>
             </DialogContent>
@@ -199,9 +233,19 @@ export default function AdminStatusManager() {
                     <div className="font-medium">{i.title}</div>
                     {i.description && <p className="text-sm text-muted-foreground">{i.description}</p>}
                   </div>
-                  {i.status !== "resolved" && (
-                    <Button size="sm" variant="outline" onClick={() => resolveIncident(i.id)}>Resolver</Button>
-                  )}
+                  <div className="flex shrink-0 items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        id={`incident-public-${i.id}`}
+                        checked={i.is_public ?? true}
+                        onCheckedChange={(checked) => toggleIncidentVisibility(i.id, checked)}
+                      />
+                      <Label htmlFor={`incident-public-${i.id}`}>Público</Label>
+                    </div>
+                    {i.status !== "resolved" && (
+                      <Button size="sm" variant="outline" onClick={() => resolveIncident(i.id)}>Resolver</Button>
+                    )}
+                  </div>
                 </div>
               </Card>
             ))}
