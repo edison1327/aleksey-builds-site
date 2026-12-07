@@ -54,7 +54,7 @@ const Navbar = () => {
   const [scrollProgress, setScrollProgress] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
-  const { data: siteSettings } = useSiteSettings();
+  const { data: siteSettings, isLoading: settingsLoading } = useSiteSettings();
   const { data: navLinks } = useNavigationLinks("navbar");
   const { user } = useAuth();
   const { resolvedTheme } = useTheme();
@@ -254,11 +254,20 @@ const Navbar = () => {
                 )}
               />
               {/* Full wordmark — default state */}
+              {/* Hidden until the panel logo is known, so the built-in one never flashes before it. */}
               <img
-                src={logoUrl}
+                src={settingsLoading ? undefined : logoUrl}
                 alt={`${companyName} - Ingeniería y Construcción`}
+                decoding="async"
+                onError={(e) => {
+                  // An unreachable panel logo falls back to the built-in one, once.
+                  if (e.currentTarget.dataset.fallback) return;
+                  e.currentTarget.dataset.fallback = "1";
+                  e.currentTarget.src = logoFallback;
+                }}
                 className={cn(
                   "transition-all duration-300 object-contain logo-transition logo-glow",
+                  settingsLoading && "invisible",
                   scrolled ? "hidden sm:block sm:h-8" : "h-8 sm:h-9 md:h-10"
                 )}
                 width={160}

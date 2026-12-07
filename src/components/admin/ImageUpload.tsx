@@ -1,26 +1,57 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, X, Loader2, Image as ImageIcon } from "lucide-react";
+import { compressImage } from "@/lib/imageCompress";
 
 interface ImageUploadProps {
   value: string;
   onChange: (url: string) => void;
   folder?: string;
   className?: string;
+  /** Longest side, in px, an uploaded image is reduced to before it is stored; leave out to store it untouched. */
+  optimizeMaxDim?: number;
+  /** "contain" shows the whole image (logos); "cover" fills the preview (photos). */
+  fit?: "cover" | "contain";
+  /** Classes of the preview surface, to show the image on the background it will sit on. */
+  previewClassName?: string;
+  /** Advice shown in the upload area, such as the recommended shape. */
+  hint?: string;
 }
 
-const ImageUpload = ({ value, onChange, folder = "general", className = "" }: ImageUploadProps) => {
+const formatSize = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+const ImageUpload = ({
+  value, onChange, folder = "general", className = "", optimizeMaxDim, fit = "cover", previewClassName = "bg-muted", hint,
+}: ImageUploadProps) => {
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadNote, setUploadNote] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState<string>(value);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // The saved image arrives after the form opens; show it instead of an empty upload area.
+  useEffect(() => {
+    setPreview(value);
+  }, [value]);
   const { toast } = useToast();
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (file) uploadFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file && !isUploading) uploadFile(file);
+  };
+
+  const uploadFile = async (file: File) => {
 
     // Validate file type
     const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -46,15 +77,34 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
     setIsUploading(true);
 
     try {
+      // Logos arrive far larger than they are shown; a smaller copy keeps the site fast and looks the same.
+      let upload: Blob = file;
+      let fileExt = file.name.split(".").pop();
+      let note = "";
+      if (optimizeMaxDim && file.type !== "image/gif") {
+        try {
+          const result = await compressImage(file, { maxDim: optimizeMaxDim, mimeType: "image/png" });
+          if (result.compressedSize < file.size) {
+            upload = result.blob;
+            fileExt = "png";
+            note = `Optimizada: ${result.width}×${result.height} px · ${formatSize(result.compressedSize)} (antes ${formatSize(file.size)})`;
+          }
+        } catch (optimizeError) {
+          console.warn("Image optimization skipped:", optimizeError);
+        }
+      }
+      setUploadNote(note);
+
       // Create unique filename
-      const fileExt = file.name.split(".").pop();
       const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
       // Upload to Supabase Storage
       const { data, error } = await supabase.storage
         .from("site-images")
-        .upload(fileName, file, {
-          cacheControl: "3600",
+        .upload(fileName, upload, {
+          contentType: upload.type || file.type,
+          // File names are unique, so browsers can keep the image for a year.
+          cacheControl: "31536000",
           upsert: false,
         });
 
@@ -91,6 +141,7 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
 
   const handleRemove = () => {
     setPreview("");
+    setUploadNote("");
     onChange("");
   };
 
@@ -104,11 +155,11 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
     <div className={`space-y-3 ${className}`}>
       {/* Preview */}
       {preview && (
-        <div className="relative w-full h-40 rounded-lg overflow-hidden border border-border bg-muted">
+        <div className={`relative w-full h-40 rounded-lg overflow-hidden border border-border ${previewClassName}`}>
           <img
             src={preview}
-            alt="Preview"
-            className="w-full h-full object-cover"
+            alt="Vista previa"
+            className={fit === "contain" ? "w-full h-full object-contain p-6" : "w-full h-full object-cover"}
             onError={() => setPreview("")}
           />
           <Button
@@ -117,6 +168,7 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
             size="icon"
             className="absolute top-2 right-2 h-8 w-8"
             onClick={handleRemove}
+            aria-label="Quitar imagen"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -126,8 +178,13 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
       {/* Upload area */}
       {!preview && (
         <div
-          className="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary/50 transition-colors"
+          className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary/50 transition-colors ${
+            isDragging ? "border-primary bg-primary/5" : "border-border"
+          }`}
           onClick={() => fileInputRef.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
         >
           {isUploading ? (
             <div className="flex flex-col items-center gap-2">
@@ -138,15 +195,18 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
             <div className="flex flex-col items-center gap-2">
               <ImageIcon className="h-8 w-8 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                Click para subir imagen
+                Arrastra una imagen aquí o haz clic para subirla
               </span>
               <span className="text-xs text-muted-foreground">
                 JPG, PNG, WEBP o GIF (máx. 5MB)
               </span>
+              {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
             </div>
           )}
         </div>
       )}
+
+      {uploadNote && <p className="text-xs text-muted-foreground">{uploadNote}</p>}
 
       <input
         ref={fileInputRef}
@@ -170,6 +230,7 @@ const ImageUpload = ({ value, onChange, folder = "general", className = "" }: Im
           size="icon"
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
+          aria-label={preview ? "Cambiar imagen" : "Subir imagen"}
         >
           {isUploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

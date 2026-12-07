@@ -119,6 +119,10 @@ const AdminSiteSettings = () => {
                         value={formData.logo_url}
                         onChange={(url) => setFormData({ ...formData, logo_url: url })}
                         folder="logos"
+                        optimizeMaxDim={800}
+                        fit="contain"
+                        previewClassName="light bg-background"
+                        hint="Mejor un PNG horizontal con fondo transparente."
                       />
                     </div>
                     
@@ -130,6 +134,10 @@ const AdminSiteSettings = () => {
                         value={formData.logo_url_dark}
                         onChange={(url) => setFormData({ ...formData, logo_url_dark: url })}
                         folder="logos"
+                        optimizeMaxDim={800}
+                        fit="contain"
+                        previewClassName="dark bg-background"
+                        hint="Mejor un PNG horizontal con fondo transparente."
                       />
                     </div>
                   </div>
@@ -150,6 +158,10 @@ const AdminSiteSettings = () => {
                         value={formData.footer_logo_url}
                         onChange={(url) => setFormData({ ...formData, footer_logo_url: url })}
                         folder="logos"
+                        optimizeMaxDim={800}
+                        fit="contain"
+                        previewClassName="light bg-secondary"
+                        hint="Mejor un PNG horizontal con fondo transparente."
                       />
                     </div>
                     
@@ -161,6 +173,10 @@ const AdminSiteSettings = () => {
                         value={formData.footer_logo_url_dark}
                         onChange={(url) => setFormData({ ...formData, footer_logo_url_dark: url })}
                         folder="logos"
+                        optimizeMaxDim={800}
+                        fit="contain"
+                        previewClassName="dark bg-secondary"
+                        hint="Mejor un PNG horizontal con fondo transparente."
                       />
                     </div>
                   </div>
@@ -199,6 +215,9 @@ const AdminSiteSettings = () => {
                     value={formData.favicon_url}
                     onChange={(url) => setFormData({ ...formData, favicon_url: url })}
                     folder="logos"
+                    optimizeMaxDim={512}
+                    fit="contain"
+                    hint="Mejor el símbolo solo, sin texto, en formato cuadrado."
                   />
                   <p className="text-xs text-muted-foreground">
                     Al guardar se convierte en un icono cuadrado para la pestaña del navegador y para Google. Google puede tardar varios días en mostrar el cambio.
