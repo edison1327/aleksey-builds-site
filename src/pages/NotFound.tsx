@@ -4,6 +4,7 @@ import { Home, ArrowLeft, Search, Compass, Mail, FolderKanban, Newspaper } from 
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import { GLOBAL_SEARCH_EVENT } from "@/components/GlobalSearch";
+import { isCatalogLinkAvailable, useCatalogAvailability } from "@/hooks/useCatalogAvailability";
 
 const SUGGESTED_LINKS = [
   { to: "/proyectos", label: "Proyectos", icon: FolderKanban, hint: "Lo que hemos construido" },
@@ -15,6 +16,8 @@ const SUGGESTED_LINKS = [
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const catalogAvailability = useCatalogAvailability();
+  const suggestedLinks = SUGGESTED_LINKS.filter((link) => isCatalogLinkAvailable(link.to, catalogAvailability));
 
   useEffect(() => {
     console.error("404:", location.pathname);
@@ -92,7 +95,7 @@ const NotFound = () => {
               O explora estas secciones
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {SUGGESTED_LINKS.map(({ to, label, icon: Icon, hint }) => (
+              {suggestedLinks.map(({ to, label, icon: Icon, hint }) => (
                 <Link
                   key={to}
                   to={to}

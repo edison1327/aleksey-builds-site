@@ -135,8 +135,15 @@ const QuotePage = () => {
 
     if (machineryRes.data) setMachinery(machineryRes.data);
     if (vehiclesRes.data) setVehicles(vehiclesRes.data);
+    // A type with nothing to rent is not offered; fall back to the one that has equipment.
+    const machineryCount = machineryRes.data?.length ?? 0;
+    const vehicleCount = vehiclesRes.data?.length ?? 0;
+    if (machineryCount === 0 && vehicleCount > 0) setEquipmentType("vehiculo");
+    if (vehicleCount === 0 && machineryCount > 0) setEquipmentType("maquinaria");
   };
 
+  const showMachineryOption = machinery.length > 0 || vehicles.length === 0;
+  const showVehicleOption = vehicles.length > 0 || machinery.length === 0;
   const currentEquipmentList = equipmentType === "maquinaria" ? machinery : vehicles;
   const selectedItem = currentEquipmentList.find(e => e.id === selectedEquipment);
 
@@ -390,7 +397,7 @@ ${formData.message || "Sin mensaje adicional"}${(() => {
                       }}
                       className="grid grid-cols-2 gap-4"
                     >
-                      <Label
+                      {showMachineryOption && <Label
                         htmlFor="maquinaria"
                         className={cn(
                           "flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all",
@@ -403,8 +410,8 @@ ${formData.message || "Sin mensaje adicional"}${(() => {
                           <p className="font-semibold">Maquinaria</p>
                           <p className="text-xs text-muted-foreground">Excavadoras, cargadores, etc.</p>
                         </div>
-                      </Label>
-                      <Label
+                      </Label>}
+                      {showVehicleOption && <Label
                         htmlFor="vehiculo"
                         className={cn(
                           "flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all",
@@ -417,7 +424,7 @@ ${formData.message || "Sin mensaje adicional"}${(() => {
                           <p className="font-semibold">Vehículos</p>
                           <p className="text-xs text-muted-foreground">Camionetas, camiones, etc.</p>
                         </div>
-                      </Label>
+                      </Label>}
                     </RadioGroup>
                   </CardContent>
                 </Card>

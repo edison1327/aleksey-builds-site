@@ -4,6 +4,7 @@ import { useParallax } from "@/hooks/useParallax";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useTypewriter } from "@/hooks/useTypewriter";
 import { useHeroContent } from "@/hooks/useSiteData";
+import { filterCatalogLinks, useCatalogAvailability } from "@/hooks/useCatalogAvailability";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import heroImage from "@/assets/hero-construction.jpg";
@@ -11,7 +12,7 @@ import heroImage from "@/assets/hero-construction.jpg";
 // Default video URL
 const DEFAULT_VIDEO_URL = "https://videos.pexels.com/video-files/3194277/3194277-uhd_2560_1440_30fps.mp4";
 
-const services = [
+const allServices = [
   { icon: Building2, title: "CONSTRUCCIÓN", desc: "Proyectos residenciales y comerciales", path: "/construccion" },
   { icon: Wrench, title: "INGENIERÍA", desc: "Soluciones técnicas especializadas", path: "/ingenieria" },
   { icon: Truck, title: "VEHÍCULOS", desc: "Alquiler de vehículos comerciales", path: "/vehiculos" },
@@ -22,6 +23,8 @@ const Hero = () => {
   const navigate = useNavigate();
   const parallaxOffset = useParallax(0.1);
   const { data: heroContent } = useHeroContent();
+  // A catalogue with no active items in the panel is not offered here.
+  const services = filterCatalogLinks(allServices, useCatalogAvailability());
   const { i18n } = useTranslation();
   const isEn = (i18n.resolvedLanguage || "es").startsWith("en");
   const pick = <T,>(en: T | null | undefined, es: T) =>

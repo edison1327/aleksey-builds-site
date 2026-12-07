@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useContactInfo, useNavigationGroups, useSocialLinks, useHeroContent } from "@/hooks/useSiteData";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { filterCatalogLinks, useCatalogAvailability } from "@/hooks/useCatalogAvailability";
 import logoAlekseyFallback from "@/assets/logo-aleksey.png";
 
 
@@ -31,7 +32,12 @@ const Footer = () => {
   const { t } = useTranslation();
   const { data: contactInfo } = useContactInfo();
   const { data: siteSettings } = useSiteSettings();
-  const { data: footerGroups } = useNavigationGroups("footer_");
+  const { data: savedFooterGroups } = useNavigationGroups("footer_");
+  const catalogAvailability = useCatalogAvailability();
+  // A catalogue with no active items in the panel has no footer link.
+  const footerGroups = savedFooterGroups
+    .map((group) => ({ ...group, links: filterCatalogLinks(group.links, catalogAvailability) }))
+    .filter((group) => group.links.length > 0);
   const { data: socialLinks } = useSocialLinks();
   const { data: hero } = useHeroContent();
   const tr = useLocalizedField();
@@ -199,8 +205,8 @@ const Footer = () => {
                 <ul className="space-y-2 text-secondary-foreground/80">
                   <li><Link to="/construccion" className="hover:text-primary transition-colors">{t("nav.construction")}</Link></li>
                   <li><Link to="/ingenieria" className="hover:text-primary transition-colors">{t("nav.engineering")}</Link></li>
-                  <li><Link to="/vehiculos" className="hover:text-primary transition-colors">{t("nav.vehicles")}</Link></li>
-                  <li><Link to="/maquinaria" className="hover:text-primary transition-colors">{t("nav.machinery")}</Link></li>
+                  {catalogAvailability.vehicles && <li><Link to="/vehiculos" className="hover:text-primary transition-colors">{t("nav.vehicles")}</Link></li>}
+                  {catalogAvailability.machinery && <li><Link to="/maquinaria" className="hover:text-primary transition-colors">{t("nav.machinery")}</Link></li>}
                 </ul>
               </div>
               <div>

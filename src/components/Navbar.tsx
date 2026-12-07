@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useNavigationLinks } from "@/hooks/useSiteData";
+import { filterCatalogLinks, useCatalogAvailability } from "@/hooks/useCatalogAvailability";
 import { useAuth } from "@/hooks/useAuth";
 import logoLight from "@/assets/logo-aleksey-light.png";
 import logoDark from "@/assets/logo-aleksey.png";
@@ -65,7 +66,9 @@ const Navbar = () => {
   const logoUrl = (resolvedTheme === "dark" ? siteSettings?.logo_url_dark : siteSettings?.logo_url) || siteSettings?.logo_url || logoFallback;
   const companyName = siteSettings?.company_name || "ALEKSEY";
 
-  const items = navLinks.length > 0 ? navLinks : FALLBACK_ITEMS;
+  const catalogAvailability = useCatalogAvailability();
+  // A catalogue with no active items in the panel has no menu entry.
+  const items = filterCatalogLinks(navLinks.length > 0 ? navLinks : FALLBACK_ITEMS, catalogAvailability);
   const tr = useLocalizedField();
 
   // Resuelve label en idioma activo: usa label_en de la DB si existe, si no cae al mapa estático.
