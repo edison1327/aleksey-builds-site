@@ -1,4 +1,5 @@
 import * as React from "react";
+import { localizeMessage } from "@/lib/localizeMessage";
 
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
@@ -134,8 +135,15 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">;
 
-function toast({ ...props }: Toast) {
+function toast({ ...input }: Toast) {
   const id = genId();
+  // Show the text in the user's language, never raw server English.
+  const isError = input.variant === "destructive";
+  const props: Toast = {
+    ...input,
+    title: localizeMessage(input.title, isError),
+    description: localizeMessage(input.description, isError),
+  };
 
   const update = (props: ToasterToast) =>
     dispatch({

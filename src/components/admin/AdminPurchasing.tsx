@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { Plus, Pencil, Trash2, ShoppingCart, PackageCheck, FileEdit, ArrowRight, TrendingUp, CheckCircle2, XCircle, DollarSign, Package, Download, AlertTriangle } from "lucide-react";
 import { format, parseISO } from "date-fns";
 

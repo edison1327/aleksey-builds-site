@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { CheckCircle2, Loader2, FileText, PenTool, RotateCcw } from "lucide-react";
 import SEO from "@/components/SEO";
 

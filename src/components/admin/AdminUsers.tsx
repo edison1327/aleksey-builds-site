@@ -19,7 +19,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import {
   Loader2, Plus, Trash2, Pencil, Users, Shield, User as UserIcon, KeyRound,
   RefreshCw, Edit3, Eye, Briefcase, HardHat, Truck, Handshake,

@@ -22,7 +22,7 @@ import {
 } from "recharts";
 import { Loader2, Plus, TrendingUp, DollarSign, Wallet, Trash2, RefreshCw, AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { logAction } from "@/lib/auditLog";
 
 interface MonthlyPnL {

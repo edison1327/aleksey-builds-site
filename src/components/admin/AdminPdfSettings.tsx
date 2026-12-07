@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { loadPdfSettings, savePdfSettings, DEFAULT_PDF_SETTINGS, type PdfSettings } from "@/lib/pdfSettings";
 import { exportWorkOrderPdf } from "@/lib/pdfExport";
 import { FileDown, Save, Upload, X } from "lucide-react";

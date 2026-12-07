@@ -14,7 +14,7 @@ import {
   isWithinInterval, parseISO, startOfMonth, startOfWeek, subMonths, subWeeks,
 } from "date-fns";
 import { es } from "date-fns/locale";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { exportCalendarPdf, type CalendarPdfItem } from "@/lib/pdfExport";
 import { enqueue } from "@/lib/offlineQueue";

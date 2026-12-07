@@ -9,7 +9,7 @@ import {
   AlertTriangle, Package, ClipboardCheck, FileText, FileSignature,
   Handshake, FolderLock, Briefcase, RefreshCw, ExternalLink, Bell,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 type Severity = "critical" | "warning" | "info";
 type AlertItem = {

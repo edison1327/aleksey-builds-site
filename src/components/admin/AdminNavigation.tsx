@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { Loader2, Plus, Trash2, Navigation, FolderPlus } from "lucide-react";
 
 interface NavigationLink {

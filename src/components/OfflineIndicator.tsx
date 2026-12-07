@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { WifiOff, RefreshCw, AlertTriangle, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { flushQueue, queueSize, conflictCount } from "@/lib/offlineQueue";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 import { Link } from "react-router-dom";
 
 export function OfflineIndicator() {

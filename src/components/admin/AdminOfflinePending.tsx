@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RefreshCw, Trash2, Play, WifiOff, Wifi, AlertTriangle, Server, Smartphone } from "lucide-react";
 import { listQueue, removeOp, retryNow, flushQueue, clearQueue, resolveConflict, type QueueOp } from "@/lib/offlineQueue";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 export default function AdminOfflinePending() {
   const [items, setItems] = useState<QueueOp[]>([]);

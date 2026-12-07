@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/components/ThemeProvider";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/sonner";
 
 /**
  * Atajos globales de teclado:
