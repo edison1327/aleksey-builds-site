@@ -41,7 +41,6 @@ const SEO = ({
     (typeof document !== "undefined" ? document.documentElement.lang : "es") ||
     "es";
   const ogLocale = lang === "en" ? "en_US" : "es_ES";
-  const favicon = siteSettings?.favicon_url;
 
   return (
     <Helmet>
@@ -50,8 +49,6 @@ const SEO = ({
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
-      {favicon && <link rel="icon" href={favicon} />}
-      {favicon && <link rel="apple-touch-icon" href={favicon} />}
 
       {/* hreflang alternates — same path is served in both languages via the in-app switcher */}
       <link rel="alternate" hrefLang="es" href={url} />
