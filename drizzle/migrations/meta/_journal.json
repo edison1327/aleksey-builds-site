@@ -15,6 +15,13 @@
       "when": 1796676946395,
       "tag": "0001_create_home_sections",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796677739108,
+      "tag": "0002_create_contact_message_events",
+      "breakpoints": true
     }
   ]
 }

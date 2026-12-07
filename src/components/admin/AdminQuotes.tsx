@@ -38,6 +38,9 @@ import { es } from "date-fns/locale";
 import { exportCsv } from "@/lib/exportCsv";
 import TemplatePicker from "@/components/admin/TemplatePicker";
 import { downloadQuotePdf } from "@/lib/quotePdf";
+import RequestTracking from "@/components/admin/RequestTracking";
+import { REQUEST_STATUSES, requestStatusLabel, type RequestStatus } from "@/lib/requestStatus";
+import { logAction } from "@/lib/auditLog";
 
 interface QuoteMessage {
   id: string;
@@ -100,7 +103,7 @@ const AdminQuotes = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [selected, setSelected] = useState<QuoteMessage | null>(null);
   const [typeFilter, setTypeFilter] = useState<"all" | QuoteType>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "read" | "responded">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | RequestStatus>("all");
   const [search, setSearch] = useState("");
   const { toast } = useToast();
 
@@ -110,6 +113,7 @@ const AdminQuotes = () => {
       const { data, error } = await supabase
         .from("contact_messages")
         .select("*")
+        .is("deleted_at", null)
         .order("created_at", { ascending: false });
       if (error) throw error;
       setQuotes((data || []).filter((m) => isQuote(m as QuoteMessage)) as QuoteMessage[]);
@@ -151,7 +155,7 @@ const AdminQuotes = () => {
       if (error) throw error;
       setQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, status } : q)));
       if (selected?.id === id) setSelected({ ...selected, status });
-      toast({ title: "Actualizado", description: `Estado: ${status}` });
+      toast({ title: "Actualizado", description: `Estado: ${requestStatusLabel(status)}` });
     } catch (err) {
       console.error(err);
       toast({ title: "Error", description: "No se pudo actualizar.", variant: "destructive" });
@@ -159,13 +163,14 @@ const AdminQuotes = () => {
   };
 
   const removeQuote = async (id: string) => {
-    if (!confirm("¿Eliminar esta solicitud?")) return;
+    if (!confirm("¿Mover esta solicitud a la papelera?")) return;
     try {
-      const { error } = await supabase.from("contact_messages").delete().eq("id", id);
+      const { error } = await supabase.from("contact_messages").update({ deleted_at: new Date().toISOString() }).eq("id", id);
       if (error) throw error;
       setQuotes((prev) => prev.filter((q) => q.id !== id));
       if (selected?.id === id) setSelected(null);
-      toast({ title: "Eliminada", description: "Solicitud eliminada." });
+      toast({ title: "Movida a papelera", description: "Puedes restaurarla desde la Papelera." });
+      logAction("soft_delete", "contact_messages", id);
     } catch (err) {
       console.error(err);
       toast({ title: "Error", description: "No se pudo eliminar.", variant: "destructive" });
@@ -222,8 +227,10 @@ const AdminQuotes = () => {
             Respondida
           </Badge>
         );
+      case "in_progress":
+        return <Badge>En proceso</Badge>;
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge variant="outline">{requestStatusLabel(status)}</Badge>;
     }
   };
 
@@ -322,9 +329,9 @@ const AdminQuotes = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="pending">Pendientes</SelectItem>
-              <SelectItem value="read">Leídas</SelectItem>
-              <SelectItem value="responded">Respondidas</SelectItem>
+              {REQUEST_STATUSES.map((item) => (
+                <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button
@@ -338,7 +345,7 @@ const AdminQuotes = () => {
                   { key: "name", label: "Nombre" },
                   { key: "email", label: "Email" },
                   { key: "phone", label: "Teléfono" },
-                  { key: "status", label: "Estado" },
+                  { key: "status", label: "Estado", format: (v) => requestStatusLabel(v as string) },
                   { key: "id", label: "Tipo", format: (_v, row) => typeMeta[getQuoteType(row)].label },
                   { key: "message", label: "Mensaje" },
                 ],
@@ -505,11 +512,17 @@ const AdminQuotes = () => {
                   </CardContent>
                 </Card>
 
-                <div className="flex flex-wrap gap-2 justify-between items-center">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Estado:</span>
-                    {statusBadge(selected.status)}
-                  </div>
+                <RequestTracking
+                  messageId={selected.id}
+                  status={selected.status}
+                  createdAt={selected.created_at}
+                  onStatusChange={(status) => {
+                    setQuotes((prev) => prev.map((q) => (q.id === selected.id ? { ...q, status } : q)));
+                    setSelected({ ...selected, status });
+                  }}
+                />
+
+                <div className="flex flex-wrap gap-2 justify-end items-center">
                   <div className="flex flex-wrap gap-2">
                     {selected.status !== "responded" && (
                       <Button

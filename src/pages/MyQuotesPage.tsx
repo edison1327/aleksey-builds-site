@@ -36,6 +36,8 @@ const statusBadge = (status: string) => {
     case "pending": return <Badge className="bg-amber-500"><Clock className="h-3 w-3 mr-1" />Pendiente</Badge>;
     case "read": return <Badge variant="secondary"><Eye className="h-3 w-3 mr-1" />En revisión</Badge>;
     case "responded": return <Badge className="bg-green-600"><Check className="h-3 w-3 mr-1" />Respondida</Badge>;
+    case "in_progress": return <Badge>En proceso</Badge>;
+    case "closed": return <Badge variant="outline">Cerrada</Badge>;
     default: return <Badge variant="outline">{status}</Badge>;
   }
 };

@@ -19,6 +19,8 @@ import MessageThread from "@/components/MessageThread";
 import { useAuth } from "@/hooks/useAuth";
 import ApproveBookingDialog from "@/components/admin/ApproveBookingDialog";
 import AssigneeSelect from "@/components/admin/AssigneeSelect";
+import RequestTracking from "@/components/admin/RequestTracking";
+import { REQUEST_STATUSES, requestStatusLabel, type RequestStatus } from "@/lib/requestStatus";
 
 interface Message {
   id: string;
@@ -36,7 +38,7 @@ const AdminMessages = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [activeTab, setActiveTab] = useState<"all" | "quotes" | "contact">("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "read" | "responded">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | RequestStatus>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [newMessageAlert, setNewMessageAlert] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -195,7 +197,7 @@ const AdminMessages = () => {
         .eq("id", id);
 
       if (error) throw error;
-      toast({ title: "Actualizado", description: `Estado cambiado a ${newStatus}` });
+      toast({ title: "Actualizado", description: `Estado cambiado a ${requestStatusLabel(newStatus)}` });
       fetchMessages();
     } catch (error) {
       console.error("Error updating message:", error);
@@ -267,7 +269,7 @@ const AdminMessages = () => {
     try {
       const { error } = await supabase.from("contact_messages").update({ status }).in("id", ids);
       if (error) throw error;
-      toast({ title: "Actualizados", description: `${ids.length} mensaje(s) marcados como ${status}.` });
+      toast({ title: "Actualizados", description: `${ids.length} mensaje(s) marcados como ${requestStatusLabel(status)}.` });
       logAction("bulk_update", "contact_messages", null, { count: ids.length, status });
       setSelectedIds(new Set());
       fetchMessages();
@@ -306,8 +308,10 @@ const AdminMessages = () => {
         return <Badge variant="secondary"><Eye className="h-3 w-3 mr-1" />Leído</Badge>;
       case "responded":
         return <Badge variant="default" className="bg-green-600"><Check className="h-3 w-3 mr-1" />Respondido</Badge>;
+      case "in_progress":
+        return <Badge>En proceso</Badge>;
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge variant="outline">{requestStatusLabel(status)}</Badge>;
     }
   };
 
@@ -464,9 +468,9 @@ const AdminMessages = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="pending">Pendientes</SelectItem>
-              <SelectItem value="read">Leídos</SelectItem>
-              <SelectItem value="responded">Respondidos</SelectItem>
+              {REQUEST_STATUSES.map((item) => (
+                <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button
@@ -481,7 +485,7 @@ const AdminMessages = () => {
                   { key: "name", label: "Nombre" },
                   { key: "email", label: "Email" },
                   { key: "phone", label: "Teléfono" },
-                  { key: "status", label: "Estado" },
+                  { key: "status", label: "Estado", format: (v) => requestStatusLabel(v as string) },
                   { key: "id", label: "Tipo", format: (_v, row) => (isQuoteRequest(row) ? "Cotización" : "Contacto") },
                   { key: "message", label: "Mensaje" },
                 ],
@@ -598,8 +602,9 @@ const AdminMessages = () => {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Ver detalle"
                         onClick={() => {
-                          setSelectedMessage(message);
+                          setSelectedMessage(message.status === "pending" ? { ...message, status: "read" } : message);
                           if (message.status === "pending") {
                             handleUpdateStatus(message.id, "read");
                           }
@@ -607,7 +612,7 @@ const AdminMessages = () => {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(message.id)}>
+                      <Button variant="ghost" size="icon" aria-label="Mover a papelera" onClick={() => handleDelete(message.id)}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -773,6 +778,16 @@ const AdminMessages = () => {
                 />
               </div>
 
+
+              <RequestTracking
+                messageId={selectedMessage.id}
+                status={selectedMessage.status}
+                createdAt={selectedMessage.created_at}
+                onStatusChange={(status) => {
+                  setSelectedMessage({ ...selectedMessage, status });
+                  fetchMessages();
+                }}
+              />
 
               {/* Metadata */}
               <div className="flex items-center justify-between pt-4 border-t">
