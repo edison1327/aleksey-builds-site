@@ -33,4 +33,18 @@ describe("userManagementError", () => {
   it("preserves normal application errors", async () => {
     expect(await userManagementError(new Error("Datos inválidos"), "fallback")).toBe("Datos inválidos");
   });
+
+  it("explains in Spanish a leaked password rejected when a user sets their own password", async () => {
+    const error = Object.assign(new Error("Password is known to be weak and easy to guess, please choose a different one."), {
+      name: "AuthWeakPasswordError", code: "weak_password", status: 422,
+    });
+    const message = await userManagementError(error, "fallback");
+    expect(message).toContain("filtraciones");
+    expect(message).not.toMatch(/Password is known/);
+  });
+
+  it("explains in Spanish that the new password must differ from the current one", async () => {
+    const error = Object.assign(new Error("New password should be different from the old password."), { code: "same_password" });
+    expect(await userManagementError(error, "fallback")).toBe("La nueva contraseña debe ser distinta de la actual.");
+  });
 });

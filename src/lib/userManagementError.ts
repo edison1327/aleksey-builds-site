@@ -1,4 +1,5 @@
 const WEAK_PASSWORD_MESSAGE = "La contraseña es débil o aparece en filtraciones conocidas. Elige una contraseña nueva, única y más segura.";
+const SAME_PASSWORD_MESSAGE = "La nueva contraseña debe ser distinta de la actual.";
 
 function readableMessage(value: unknown): string | undefined {
   if (!value || typeof value !== "object") return undefined;
@@ -8,6 +9,9 @@ function readableMessage(value: unknown): string | undefined {
   if (payload.code === "weak_password" || payload.name === "AuthWeakPasswordError"
     || (message && /weak|pwned|leaked|breach|easy to guess/i.test(message))) {
     return WEAK_PASSWORD_MESSAGE;
+  }
+  if (payload.code === "same_password" || (message && /different from the old password/i.test(message))) {
+    return SAME_PASSWORD_MESSAGE;
   }
   if (message && /non-2xx|Failed to send a request|Failed to fetch/i.test(message)) return undefined;
   return message;

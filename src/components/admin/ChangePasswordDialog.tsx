@@ -9,6 +9,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import PasswordStrength from "./PasswordStrength";
 import { evaluatePassword } from "@/lib/passwordPolicy";
+import { userManagementError } from "@/lib/userManagementError";
 
 
 interface Props {
@@ -38,7 +39,11 @@ const ChangePasswordDialog = ({ open, onOpenChange }: Props) => {
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({
+        title: "No se pudo actualizar la contraseña",
+        description: await userManagementError(error, "No se pudo actualizar la contraseña. Inténtalo nuevamente."),
+        variant: "destructive",
+      });
       return;
     }
     toast({ title: "Contraseña actualizada" });

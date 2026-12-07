@@ -9,6 +9,7 @@ import { Lock, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import PasswordStrength from "@/components/admin/PasswordStrength";
 import { evaluatePassword } from "@/lib/passwordPolicy";
+import { userManagementError } from "@/lib/userManagementError";
 
 const ResetPasswordPage = () => {
   const [password, setPassword] = useState("");
@@ -46,7 +47,11 @@ const ResetPasswordPage = () => {
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({
+        title: "No se pudo actualizar la contraseña",
+        description: await userManagementError(error, "No se pudo actualizar la contraseña. Inténtalo nuevamente."),
+        variant: "destructive",
+      });
       return;
     }
     toast({ title: "Contraseña actualizada", description: "Ya puedes iniciar sesión." });
