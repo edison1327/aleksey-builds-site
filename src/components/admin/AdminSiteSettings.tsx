@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Save, ImageIcon, Sun, Moon, Layout } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import ImageUpload from "./ImageUpload";
+import { publishFavicon } from "@/lib/faviconPublish";
 
 const AdminSiteSettings = () => {
   const { data: settings, isLoading } = useSiteSettings();
@@ -53,6 +54,10 @@ const AdminSiteSettings = () => {
     e.preventDefault();
     
     try {
+      // The icon is published before saving, so the tab and search engines never point at a missing image.
+      if (formData.favicon_url && formData.favicon_url !== (settings?.favicon_url || "")) {
+        await publishFavicon(formData.favicon_url);
+      }
       await updateSettings.mutateAsync({
         ...formData,
         logo_url_dark: formData.logo_url_dark || null,
@@ -195,6 +200,9 @@ const AdminSiteSettings = () => {
                     onChange={(url) => setFormData({ ...formData, favicon_url: url })}
                     folder="logos"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    Al guardar se convierte en un icono cuadrado para la pestaña del navegador y para Google. Google puede tardar varios días en mostrar el cambio.
+                  </p>
                 </div>
 
                 <div className="space-y-2">

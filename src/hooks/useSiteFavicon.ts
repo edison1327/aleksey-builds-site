@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { faviconPublicUrl } from "@/lib/faviconPublish";
 
 /** Points every browser-tab icon of the page at the given image; the built-in icons stay when it is empty. */
 export function applyFavicon(url: string | null | undefined, doc: Document = document) {
@@ -21,6 +22,10 @@ export function applyFavicon(url: string | null | undefined, doc: Document = doc
 /** Shows the favicon uploaded in the panel on every page, the panel included. */
 export const useSiteFavicon = () => {
   const { data: siteSettings } = useSiteSettings();
-  const favicon = siteSettings?.favicon_url;
-  useEffect(() => applyFavicon(favicon), [favicon]);
+  const source = siteSettings?.favicon_url;
+  useEffect(() => {
+    if (!source) return;
+    // The published square icon, with a marker that changes with each upload so the tab refreshes at once.
+    applyFavicon(`${faviconPublicUrl()}?v=${encodeURIComponent(source.split("/").pop() ?? "")}`);
+  }, [source]);
 };
