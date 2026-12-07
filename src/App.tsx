@@ -30,7 +30,7 @@ const AppShell = () => {
   const { pathname } = useLocation();
   const hideNavbar = pathname.startsWith("/admin");
   const hideChatWidget = pathname.startsWith("/admin");
-  useGlobalShortcuts();
+  useGlobalShortcuts(!hideNavbar);
 
   return (
     <>

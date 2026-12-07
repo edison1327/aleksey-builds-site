@@ -11,11 +11,13 @@ import { toast } from "sonner";
  * - Shift + ?: mostrar ayuda
  * - Esc: cerrar diálogos/menús (manejado por Radix)
  */
-export function useGlobalShortcuts() {
+export function useGlobalShortcuts(enabled = true) {
   const navigate = useNavigate();
   const { toggleTheme, resolvedTheme } = useTheme();
 
   useEffect(() => {
+    if (!enabled) return;
+
     const isEditable = (el: EventTarget | null) => {
       if (!(el instanceof HTMLElement)) return false;
       const tag = el.tagName;
@@ -29,8 +31,8 @@ export function useGlobalShortcuts() {
 
     const handler = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      // Ignorar si el usuario está escribiendo
-      if (isEditable(e.target) && !mod) return;
+      // Ignorar todos los atajos si el usuario está escribiendo
+      if (isEditable(e.target)) return;
 
       // Ctrl/Cmd + K → cotizar
       if (mod && e.key.toLowerCase() === "k") {
@@ -63,5 +65,5 @@ export function useGlobalShortcuts() {
 
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [navigate, toggleTheme, resolvedTheme]);
+  }, [enabled, navigate, toggleTheme, resolvedTheme]);
 }
