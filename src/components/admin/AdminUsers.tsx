@@ -25,6 +25,7 @@ import {
   RefreshCw, Edit3, Eye, Briefcase, HardHat, Truck, Handshake,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { userManagementError } from "@/lib/userManagementError";
 
 type Role =
   | "admin" | "manager" | "editor" | "viewer"
@@ -95,7 +96,7 @@ const AdminUsers = () => {
       if (data.error) throw new Error(data.error);
       setUsers(data.users || []);
     } catch (error) {
-      toast.error("Error al cargar usuarios");
+      toast.error(await userManagementError(error, "No se pudieron cargar los usuarios. Inténtalo nuevamente."));
     }
     setIsLoading(false);
   };
@@ -115,7 +116,7 @@ const AdminUsers = () => {
       setNewEmail(""); setNewPassword(""); setNewRole("user"); setNewBranchIds([]);
       fetchUsers();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Error al crear usuario");
+      toast.error(await userManagementError(error, "No se pudo crear el usuario. Inténtalo nuevamente."));
     }
     setIsSubmitting(false);
   };
@@ -135,7 +136,7 @@ const AdminUsers = () => {
       setEditDialogOpen(false); setSelectedUser(null);
       fetchUsers();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Error al actualizar usuario");
+      toast.error(await userManagementError(error, "No se pudieron guardar los cambios. Inténtalo nuevamente."));
     }
     setIsSubmitting(false);
   };
@@ -150,7 +151,7 @@ const AdminUsers = () => {
       toast.success("Usuario eliminado correctamente");
       fetchUsers();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Error al eliminar usuario");
+      toast.error(await userManagementError(error, "No se pudo eliminar el usuario. Inténtalo nuevamente."));
     }
   };
 
@@ -372,7 +373,11 @@ const AdminUsers = () => {
             <div className="space-y-2">
               <Label htmlFor="edit-password">Nueva Contraseña (opcional)</Label>
               <Input id="edit-password" type="password" placeholder="Dejar vacío"
+                autoComplete="new-password" aria-describedby="edit-password-help"
                 value={editPassword} onChange={(e) => setEditPassword(e.target.value)} />
+              <p id="edit-password-help" className="text-xs text-muted-foreground">
+                No ingreses tu contraseña actual. Déjalo vacío si no vas a cambiarla.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-role">Rol</Label>
