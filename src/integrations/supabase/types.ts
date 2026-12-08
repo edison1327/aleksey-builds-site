@@ -4322,6 +4322,8 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          certifications: NonNullable<Json>
+          certifications_visible: boolean
           company_name: string | null
           created_at: string
           favicon_url: string | null
@@ -4337,6 +4339,8 @@ export type Database = {
           preloader_duration_ms: number
           preloader_logo_url: string | null
           preloader_text: string | null
+          privacy_content: string | null
+          privacy_updated_at: string | null
           site_url: string | null
           tagline: string | null
           tagline_en: string | null
@@ -4344,6 +4348,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          certifications?: NonNullable<Json>
+          certifications_visible?: boolean
           company_name?: string | null
           created_at?: string
           favicon_url?: string | null
@@ -4359,12 +4365,16 @@ export type Database = {
           preloader_duration_ms?: number
           preloader_logo_url?: string | null
           preloader_text?: string | null
+          privacy_content?: string | null
+          privacy_updated_at?: string | null
           site_url?: string | null
           tagline?: string | null
           tagline_en?: string | null
           updated_at?: string
         }
         Update: {
+          certifications?: NonNullable<Json>
+          certifications_visible?: boolean
           company_name?: string | null
           created_at?: string
           favicon_url?: string | null
@@ -4380,6 +4390,8 @@ export type Database = {
           preloader_duration_ms?: number
           preloader_logo_url?: string | null
           preloader_text?: string | null
+          privacy_content?: string | null
+          privacy_updated_at?: string | null
           site_url?: string | null
           tagline?: string | null
           tagline_en?: string | null

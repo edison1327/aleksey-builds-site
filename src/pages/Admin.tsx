@@ -21,6 +21,7 @@ import AdminMachinery from "@/components/admin/AdminMachinery";
 import AdminVehicles from "@/components/admin/AdminVehicles";
 import AdminContact from "@/components/admin/AdminContact";
 import AdminHomeSections from "@/components/admin/AdminHomeSections";
+import AdminLegalContent from "@/components/admin/AdminLegalContent";
 import AdminMessages from "@/components/admin/AdminMessages";
 import AdminQuotes from "@/components/admin/AdminQuotes";
 import AdminJobApplications from "@/components/admin/AdminJobApplications";
@@ -289,6 +290,7 @@ const Admin = () => {
     { id: "locations", label: "Sedes", icon: MapPin, category: "general", adminOnly: true },
     { id: "hero", label: "Hero", icon: Home, category: "contenido" },
     { id: "homesections", label: "Secciones de inicio", icon: Layers, category: "contenido" },
+    { id: "legal", label: "Privacidad y certificaciones", icon: ShieldCheck, category: "contenido", adminOnly: true },
     { id: "about", label: "About", icon: Info, category: "contenido" },
     { id: "teamstats", label: "Estadísticas", icon: BarChart3, category: "contenido" },
     { id: "services", label: "Servicios", icon: Building2, category: "contenido" },
@@ -546,6 +548,7 @@ const Admin = () => {
       case "roles": return <AdminRolesPermissions />;
       case "hero": return <AdminHero />;
       case "homesections": return <AdminHomeSections />;
+      case "legal": return <AdminLegalContent />;
       case "about": return <AdminAbout />;
       case "teamstats": return <AdminTeamStats />;
       case "services": return <AdminServices />;

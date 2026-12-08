@@ -18,3 +18,4 @@
 - Every CSV export builds its cells with `csvCell` from `src/lib/exportCsv.ts`, which neutralises text that starts like a formula.
 - Do not log request payloads or contact data (names, emails, phones) in the browser console or in edge functions.
 - Emails to a request's client about its tracking are built by the `send-quote-status-email` function, which reads only comments marked `visible_to_client`; internal comments and staff emails must never leave the panel by email.
+- The privacy policy text and the footer certifications come from `site_settings` through `src/lib/legalContent.ts` (defaults, limits, `footerCertifications`) and are edited in `AdminLegalContent.tsx`; never hardcode them in a page or the footer.

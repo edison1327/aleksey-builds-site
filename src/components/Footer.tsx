@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useContactInfo, useNavigationGroups, useSocialLinks, useHeroContent } from "@/hooks/useSiteData";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { footerCertifications } from "@/lib/legalContent";
 import { filterCatalogLinks, useCatalogAvailability } from "@/hooks/useCatalogAvailability";
 import logoAlekseyFallback from "@/assets/logo-aleksey.png";
 
@@ -75,12 +76,12 @@ const Footer = () => {
     { label: t("footer.metrics.active"), value: hero?.active_projects_count ?? 12 },
   ];
 
-  const certifications = [
-    { icon: ShieldCheck, label: "ISO 9001" },
-    { icon: HardHat, label: "ISO 45001" },
-    { icon: Leaf, label: "ISO 14001" },
-    { icon: Award, label: "OHSAS 18001" },
-  ];
+  // Names come from the panel ("Privacidad y certificaciones"); the icons simply rotate.
+  const certificationIcons = [ShieldCheck, HardHat, Leaf, Award];
+  const certifications = footerCertifications(siteSettings).map((label, index) => ({
+    label,
+    icon: certificationIcons[index % certificationIcons.length],
+  }));
 
   return (
     <footer className="bg-secondary text-secondary-foreground">
@@ -257,6 +258,7 @@ const Footer = () => {
         </div>
 
         {/* Certifications strip */}
+        {certifications.length > 0 && (
         <div className="border-t border-secondary-foreground/15 pt-6 pb-2">
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-secondary-foreground/60">
             <span className="text-xs uppercase tracking-[0.18em] font-semibold">{t("footer.certifications")}</span>
@@ -268,6 +270,7 @@ const Footer = () => {
             ))}
           </div>
         </div>
+        )}
 
         <div className="border-t border-secondary-foreground/15 mt-6 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-secondary-foreground/60 text-sm">
           <p>

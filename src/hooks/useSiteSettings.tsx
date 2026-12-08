@@ -19,6 +19,10 @@ interface SiteSettings {
   preloader_text: string | null;
   preloader_logo_url: string | null;
   preloader_duration_ms: number;
+  privacy_content: string | null;
+  privacy_updated_at: string | null;
+  certifications: string[];
+  certifications_visible: boolean;
   created_at: string;
   updated_at: string;
 }
