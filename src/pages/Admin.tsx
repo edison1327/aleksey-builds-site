@@ -3,13 +3,14 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   LogOut, Home, Building2, FolderOpen, Truck, Car, 
   Mail, Users, Settings, LayoutDashboard, Info, Briefcase, Heart, Image,
-  Menu, ChevronLeft, ChevronRight, X, Quote, Navigation, BarChart3, Share2,
+  Menu, Search, ChevronLeft, ChevronRight, X, Quote, Navigation, BarChart3, Share2,
   FileText, TrendingUp, UserCog, MessageSquareQuote, Newspaper, History, Command, CalendarRange, Activity, Database, Bug, FolderLock, Gift, Kanban, MapPin, Webhook, Bell, AlarmClock, Trash2, Wrench, ClipboardCheck, ShoppingCart
   , WifiOff, FileSignature, Handshake, Zap, AlertTriangle, Brain, KeyRound, ClipboardList, FileSpreadsheet, Layers, Award, Timer, ShieldCheck } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Area, AreaChart, PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from "recharts";
@@ -124,6 +125,7 @@ const Admin = () => {
   const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [menuSearch, setMenuSearch] = useState("");
   const [newMessagesCount, setNewMessagesCount] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -277,7 +279,7 @@ const Admin = () => {
     adminOnly?: boolean;
     managerOk?: boolean;
   }> = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, category: "general" },
+    { id: "dashboard", label: "Resumen", icon: LayoutDashboard, category: "general" },
     { id: "analytics", label: "Analítica", icon: TrendingUp, category: "general" },
     { id: "site", label: "Logo & Sitio", icon: Image, category: "general", adminOnly: true },
     { id: "pdfsettings", label: "PDFs & Marca", icon: FileText, category: "general", adminOnly: true },
@@ -288,10 +290,10 @@ const Admin = () => {
     { id: "users", label: "Usuarios", icon: UserCog, category: "general", adminOnly: true, managerOk: true },
     { id: "roles", label: "Roles y permisos", icon: ShieldCheck, category: "general", adminOnly: true },
     { id: "locations", label: "Sedes", icon: MapPin, category: "general", adminOnly: true },
-    { id: "hero", label: "Hero", icon: Home, category: "contenido" },
+    { id: "hero", label: "Portada", icon: Home, category: "contenido" },
     { id: "homesections", label: "Secciones de inicio", icon: Layers, category: "contenido" },
     { id: "legal", label: "Privacidad y certificaciones", icon: ShieldCheck, category: "contenido", adminOnly: true },
-    { id: "about", label: "About", icon: Info, category: "contenido" },
+    { id: "about", label: "Nosotros", icon: Info, category: "contenido" },
     { id: "teamstats", label: "Estadísticas", icon: BarChart3, category: "contenido" },
     { id: "services", label: "Servicios", icon: Building2, category: "contenido" },
     { id: "projects", label: "Proyectos", icon: FolderOpen, category: "contenido" },
@@ -367,23 +369,36 @@ const Admin = () => {
   const handleMenuClick = (id: string) => {
     setActiveTab(id);
     setSidebarOpen(false);
+    setMenuSearch("");
   };
 
+  const normalizeMenuSearch = (value: string) =>
+    value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const searchWords = normalizeMenuSearch(menuSearch).split(/\s+/).filter(Boolean);
+  const filteredMenuItems = menuItems.filter((item) => {
+    const category = categories.find((c) => c.id === item.category)?.label || "";
+    const searchable = normalizeMenuSearch(`${item.label} ${category} ${item.id}`);
+    return searchWords.every((word) => searchable.includes(word));
+  });
+  const visibleCategories = categories.filter((category) =>
+    filteredMenuItems.some((item) => item.category === category.id)
+  );
+
   const renderSidebar = (isMobile: boolean = false) => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full min-h-0">
       {/* Sidebar Header */}
       <div className={cn(
-        "p-4 border-b border-border/50",
+        "p-4 shrink-0 border-b border-border/60",
         sidebarCollapsed && !isMobile && "px-2"
       )}>
         {(!sidebarCollapsed || isMobile) ? (
-          <div className="flex items-start gap-2">
+          <div className="flex items-center gap-3">
 
             {logoUrl ? (
               <img 
                 src={logoUrl} 
                 alt={siteSettings?.company_name || "Logo"} 
-                className="h-8 object-contain logo-transition"
+                className="h-9 w-14 shrink-0 object-contain logo-transition"
               />
             ) : (
               <div className="bg-primary rounded-lg p-2">
@@ -395,53 +410,90 @@ const Admin = () => {
                 {siteSettings?.company_name || "ALEKSEY"}
               </p>
 
-              <p className="text-xs text-muted-foreground truncate">CMS</p>
+              <p className="text-xs text-muted-foreground truncate">Administración</p>
             </div>
             {!isMobile && (
-              <button
+              <Button variant="ghost" size="icon"
                 onClick={() => setSidebarCollapsed(true)}
-                className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                className="shrink-0 text-muted-foreground hover:scale-100 min-h-11 min-w-11"
                 title="Ocultar menú"
                 aria-label="Ocultar menú"
               >
                 <ChevronLeft className="h-4 w-4" />
-              </button>
+              </Button>
             )}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <button
+            <Button variant="ghost" size="icon"
               onClick={() => setSidebarCollapsed(false)}
-              className="rounded-lg bg-primary p-2 hover:opacity-90 transition-opacity"
+              className="text-primary min-h-11 min-w-11 hover:scale-100"
               title="Mostrar menú"
               aria-label="Mostrar menú"
             >
               <ChevronRight className="h-5 w-5 text-primary-foreground" />
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
 
+      <div className="shrink-0 px-3 py-4 border-b border-border/60">
+        {sidebarCollapsed && !isMobile ? (
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 hover:scale-100"
+            title="Buscar en el panel" aria-label="Buscar en el panel"
+            onClick={() => setPaletteOpen(true)}>
+            <Search className="h-5 w-5" />
+          </Button>
+        ) : (
+          <div className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
+            <Input value={menuSearch} onChange={(event) => setMenuSearch(event.target.value)}
+              aria-label="Buscar menús" placeholder="Buscar menús…"
+              className="h-11 pl-9 pr-11 bg-muted/40 border-border/70"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setMenuSearch("");
+                if (event.key === "Enter" && searchWords.length && filteredMenuItems[0]) {
+                  handleMenuClick(filteredMenuItems[0].id);
+                }
+              }} />
+            {menuSearch && (
+              <Button variant="ghost" size="icon" aria-label="Limpiar búsqueda"
+                className="absolute right-0 top-0 h-11 w-11 hover:scale-100"
+                onClick={() => setMenuSearch("")}><X className="h-4 w-4" /></Button>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Menu Items */}
-      <ScrollArea className="flex-1 py-4">
-        <nav className="space-y-6 px-2">
-          {categories.map((category) => (
+      <ScrollArea className="flex-1 min-h-0 py-3">
+        <nav aria-label="Menú de administración" className="space-y-5 px-3">
+          {filteredMenuItems.length === 0 && (
+            <div role="status" className="px-2 py-8 text-center text-sm text-muted-foreground">
+              <Search className="mx-auto mb-3 h-6 w-6" />
+              No se encontraron menús.
+            </div>
+          )}
+          {visibleCategories.map((category) => (
             <div key={category.id}>
               {(!sidebarCollapsed || isMobile) && (
-                <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                  {category.label}
+                <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-normal mb-2 flex items-center justify-between gap-2">
+                  <span>{category.label}</span>
+                  <span className="text-[10px] tabular-nums font-normal">{filteredMenuItems.filter((item) => item.category === category.id).length}</span>
                 </p>
               )}
               <div className="space-y-1">
-                {menuItems
+                {filteredMenuItems
                   .filter((item) => item.category === category.id)
                   .map((item) => {
                     const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] : 0;
                     const showBadge = badgeCount > 0;
                     return (
-                      <button
+                      <Button variant="ghost"
                         key={item.id}
+                        aria-label={item.label}
+                        aria-current={activeTab === item.id ? "page" : undefined}
                         onClick={() => {
                           handleMenuClick(item.id);
                           if (item.id === 'messages') {
@@ -449,9 +501,9 @@ const Admin = () => {
                           }
                         }}
                         className={cn(
-                          "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative",
+                          "w-full h-auto min-h-11 flex items-center justify-start gap-3 px-3 py-2.5 rounded-lg text-sm font-medium whitespace-normal text-left transition-colors hover:scale-100 active:scale-100 relative border border-transparent",
                           activeTab === item.id
-                            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                            ? "bg-primary/10 text-primary border-primary/20 hover:bg-primary/15 hover:text-primary"
                             : "text-muted-foreground hover:bg-muted hover:text-foreground",
                           sidebarCollapsed && !isMobile && "justify-center px-2"
                         )}
@@ -469,13 +521,13 @@ const Admin = () => {
                           )}
                         </div>
                         {(!sidebarCollapsed || isMobile) && (
-                          <span className="flex items-center gap-2 flex-1 justify-between">
-                            <span>{item.label}</span>
+                          <span className="flex items-center gap-2 flex-1 min-w-0 justify-between">
+                            <span className="break-words leading-5">{item.label}</span>
                             {showBadge && (
                               <span className={cn(
                                 "text-[10px] font-bold px-1.5 py-0.5 rounded-full",
                                 activeTab === item.id
-                                  ? "bg-primary-foreground/20 text-primary-foreground"
+                                  ? "bg-primary text-primary-foreground"
                                   : "bg-destructive text-destructive-foreground animate-pulse"
                               )}>
                                 {badgeCount > 99 ? '99+' : badgeCount}
@@ -483,7 +535,7 @@ const Admin = () => {
                             )}
                           </span>
                         )}
-                      </button>
+                      </Button>
                     );
                   })}
               </div>
@@ -494,7 +546,7 @@ const Admin = () => {
 
       {/* Sidebar Footer */}
       <div className={cn(
-        "p-4 border-t border-border/50 space-y-3",
+        "p-3 shrink-0 border-t border-border/60 space-y-2 bg-muted/20",
         sidebarCollapsed && !isMobile && "px-2"
       )}>
         {/* User Menu */}
@@ -635,14 +687,14 @@ const Admin = () => {
           category: categories.find((c) => c.id === m.category)?.label || m.category,
           icon: m.icon,
         }))}
-        onSelect={(id) => setActiveTab(id)}
+        onSelect={handleMenuClick}
       />
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
 
       {/* Desktop Sidebar */}
       <aside className={cn(
-        "hidden lg:flex flex-col bg-card/95 backdrop-blur-md border-r border-border/50 transition-all duration-300 sticky top-0 h-screen",
-        sidebarCollapsed ? "w-[72px]" : "w-64"
+        "hidden lg:flex shrink-0 flex-col bg-card border-r border-border/60 transition-all duration-300 motion-reduce:transition-none sticky top-0 h-dvh",
+        sidebarCollapsed ? "w-[72px]" : "w-72"
       )}>
         {renderSidebar(false)}
       </aside>
@@ -655,7 +707,7 @@ const Admin = () => {
           <div className="flex items-center justify-between px-4 py-3">
             <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="shrink-0">
+                <Button variant="ghost" size="icon" className="shrink-0" aria-label="Abrir menú">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
@@ -680,6 +732,9 @@ const Admin = () => {
 
 
             <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" aria-label="Buscar en el panel" title="Buscar en el panel" onClick={() => setPaletteOpen(true)}>
+                <Search className="h-5 w-5" />
+              </Button>
               <div className="hidden md:block"><BranchSwitcher /></div>
               <OfflineIndicator />
               <NotificationsBell onNavigate={(link) => { const h = link.split("#")[1]; if (h) setActiveTab(h); }} />

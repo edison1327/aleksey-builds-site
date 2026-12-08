@@ -19,3 +19,4 @@
 - Do not log request payloads or contact data (names, emails, phones) in the browser console or in edge functions.
 - Emails to a request's client about its tracking are built by the `send-quote-status-email` function, which reads only comments marked `visible_to_client`; internal comments and staff emails must never leave the panel by email.
 - The privacy policy text and the footer certifications come from `site_settings` through `src/lib/legalContent.ts` (defaults, limits, `footerCertifications`) and are edited in `AdminLegalContent.tsx`; never hardcode them in a page or the footer.
+- Admin sidebar search filters the same role-filtered `menuItems` used for rendering and the command palette, with accent-insensitive matching; this keeps navigation results consistent without exposing hidden modules.

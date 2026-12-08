@@ -20,3 +20,8 @@
 - [x] Política de privacidad y certificaciones del pie editables desde el panel (Contenido → Privacidad y certificaciones).
 - [x] "Mis solicitudes" comprobado con una cuenta solo de cliente (usuario de prueba temporal, en la vista previa).
 - [ ] Resend: verificación pedida el 8 dic; los registros aún no aparecen en GoDaddy. Al verificarse: guardar el remitente y enviar una cotización de prueba a un correo ajeno.
+
+# Menú del panel
+
+- [x] Mejorar la presentación del menú y añadir búsqueda visible de secciones en escritorio y móvil.
+- [x] Comprobar búsqueda, limpieza, apertura y contracción con sesión de administrador.
