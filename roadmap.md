@@ -33,3 +33,4 @@
 - [ ] Pendiente del usuario: cargar los precios reales, crear las cuentas de los empleados y activar una excavadora en Maquinaria (sin ella el formulario público no ofrece elegir el tipo; no se pudo probar ese paso).
 
 - [ ] Favicon: publicar el sitio para que aleksey.com.pe sirva el ícono desde su propio dominio (`/favicon.png`, `/favicon.ico`); espera la orden de publicar.
+- [ ] Integraciones de agentes (MCP): publicar el sitio para activar el servidor; luego probar la conexión completa desde un asistente (aprobar y cancelar).
