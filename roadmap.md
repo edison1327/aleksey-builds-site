@@ -17,3 +17,6 @@
 - [x] Correo al cliente al registrar una cotización desde el panel (estado y comentarios compartidos).
 - [ ] Pendiente del usuario: verificar un dominio de envío; hoy los correos solo llegan al correo del dueño de la cuenta de Resend.
 - [ ] Remitente de correos: aleksey.com.pe registrado en Resend (8 dic), a la espera de que el usuario agregue los 4 registros en GoDaddy. Después: verificar en Resend y guardar el remitente (`RESEND_FROM`) para las funciones de correo; no guardarlo antes, o dejarían de llegar también los correos de prueba.
+- [x] Política de privacidad y certificaciones del pie editables desde el panel (Contenido → Privacidad y certificaciones).
+- [x] "Mis solicitudes" comprobado con una cuenta solo de cliente (usuario de prueba temporal, en la vista previa).
+- [ ] Resend: verificación pedida el 8 dic; los registros aún no aparecen en GoDaddy. Al verificarse: guardar el remitente y enviar una cotización de prueba a un correo ajeno.
