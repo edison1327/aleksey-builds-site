@@ -33,6 +33,7 @@ import {
   Download,
   FileDown,
   Plus,
+  MessageCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -44,6 +45,7 @@ import { REQUEST_STATUSES, requestStatusLabel, type RequestStatus } from "@/lib/
 import { logAction } from "@/lib/auditLog";
 import { isQuoteMessage } from "@/lib/quoteMessage";
 import AdminQuoteForm from "@/components/admin/AdminQuoteForm";
+import QuoteWhatsAppInvite from "@/components/admin/QuoteWhatsAppInvite";
 import { useAuth } from "@/hooks/useAuth";
 
 interface QuoteMessage {
@@ -97,6 +99,7 @@ const AdminQuotes = () => {
   const [statusFilter, setStatusFilter] = useState<"all" | RequestStatus>("all");
   const [search, setSearch] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [isInviting, setIsInviting] = useState(false);
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
@@ -247,13 +250,21 @@ const AdminQuotes = () => {
             Cotizaciones de maquinaria, vehículos y servicios recibidas desde el sitio o registradas por el equipo.
           </p>
         </div>
-        {isAdmin && (
-          <Button onClick={() => setIsCreating(true)} className="shrink-0">
-            <Plus className="mr-2 h-4 w-4" />
-            Nueva cotización
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setIsInviting(true)}>
+            <MessageCircle className="mr-2 h-4 w-4" />
+            Enviar formulario por WhatsApp
           </Button>
-        )}
+          {isAdmin && (
+            <Button onClick={() => setIsCreating(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Nueva cotización
+            </Button>
+          )}
+        </div>
       </div>
+
+      <QuoteWhatsAppInvite open={isInviting} onOpenChange={setIsInviting} />
 
       <AdminQuoteForm open={isCreating} onOpenChange={setIsCreating} onCreated={fetchQuotes} />
 

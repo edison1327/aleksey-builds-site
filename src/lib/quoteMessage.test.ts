@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildPanelQuoteMessage, isQuoteMessage, rentalDays } from "./quoteMessage";
+import {
+  buildPanelQuoteMessage,
+  defaultQuoteInvite,
+  isQuoteMessage,
+  rentalDays,
+  whatsappDigits,
+  whatsappInviteLink,
+} from "./quoteMessage";
 
 describe("quotes registered from the panel", () => {
   it("are recognised by Cotizaciones for every type", () => {
@@ -16,5 +23,22 @@ describe("quotes registered from the panel", () => {
     expect(buildPanelQuoteMessage({ type: "machinery", item: "Rodillo", startDate: "2026-12-10" })).not.toContain("Período de alquiler");
     expect(rentalDays("2026-12-12", "2026-12-10")).toBe(0);
     expect(rentalDays("2026-12-10", "2026-12-10")).toBe(1);
+  });
+});
+
+describe("WhatsApp invitation to the quote form", () => {
+  it("links to the quote form of the site", () => {
+    expect(defaultQuoteInvite("https://aleksey.com.pe/")).toContain("https://aleksey.com.pe/cotizar");
+  });
+
+  it("adds Peru's code to a 9-digit mobile and keeps numbers that already have one", () => {
+    expect(whatsappDigits("987 654 321")).toBe("51987654321");
+    expect(whatsappDigits("+51 987-654-321")).toBe("51987654321");
+    expect(whatsappDigits("12")).toBe("");
+  });
+
+  it("opens WhatsApp with the message, with or without a number", () => {
+    expect(whatsappInviteLink("987654321", "Hola y adiós")).toBe("https://wa.me/51987654321?text=Hola%20y%20adi%C3%B3s");
+    expect(whatsappInviteLink("", "Hola")).toBe("https://wa.me/?text=Hola");
   });
 });

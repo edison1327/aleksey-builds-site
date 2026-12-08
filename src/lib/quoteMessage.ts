@@ -82,3 +82,22 @@ export const buildPanelQuoteMessage = (input: PanelQuoteInput): string => {
 
   return lines.join("\n");
 };
+
+/** Public page where a client fills in the quote form. */
+export const QUOTE_FORM_PATH = "/cotizar";
+
+export const quoteFormUrl = (siteUrl: string): string => `${siteUrl.trim().replace(/\/+$/, "")}${QUOTE_FORM_PATH}`;
+
+export const defaultQuoteInvite = (siteUrl: string): string =>
+  `Hola, te saluda el equipo de ALEKSEY. Para preparar tu cotización, completa este formulario desde tu teléfono:\n${quoteFormUrl(siteUrl)}`;
+
+/** Digits WhatsApp expects; a 9-digit Peruvian mobile gets the country code. Empty when no usable number. */
+export const whatsappDigits = (phone: string): string => {
+  const digits = (phone || "").replace(/\D/g, "").replace(/^00/, "");
+  if (digits.length === 9 && digits.startsWith("9")) return `51${digits}`;
+  return digits.length >= 8 ? digits : "";
+};
+
+/** WhatsApp link with the message ready to send; without a number WhatsApp asks which contact to send it to. */
+export const whatsappInviteLink = (phone: string, message: string): string =>
+  `https://wa.me/${whatsappDigits(phone)}?text=${encodeURIComponent(message)}`;
