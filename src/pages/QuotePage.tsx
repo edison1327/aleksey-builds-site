@@ -22,6 +22,16 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { downloadQuotePdf } from "@/lib/quotePdf";
 import { useAuth } from "@/hooks/useAuth";
 import BookingCalendarView from "@/components/BookingCalendarView";
+import { DEFAULT_HOURS_PER_DAY, isExcavatorEquipment } from "@/lib/excavatorPricing";
+
+interface ExcavatorType {
+  id: string;
+  name: string;
+  description: string | null;
+  unit: string;
+}
+
+const NO_EXCAVATOR_TYPE = "none";
 
 const quoteSchema = z.object({
   name: z.string().trim().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
@@ -58,6 +68,9 @@ const QuotePage = () => {
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
   const [rentalPeriod, setRentalPeriod] = useState<"dia" | "semana" | "mes">("dia");
+  const [excavatorTypes, setExcavatorTypes] = useState<ExcavatorType[]>([]);
+  const [excavatorTypeId, setExcavatorTypeId] = useState(NO_EXCAVATOR_TYPE);
+  const [hoursPerDay, setHoursPerDay] = useState(String(DEFAULT_HOURS_PER_DAY));
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -109,6 +122,8 @@ const QuotePage = () => {
 
   useEffect(() => {
     fetchEquipment();
+    // Names only: the price list itself is not public, the total shows up in "Mis solicitudes".
+    supabase.rpc("get_excavator_types").then(({ data }) => setExcavatorTypes((data as ExcavatorType[] | null) ?? []));
   }, []);
 
   // Pre-fill form from URL params or authenticated user session
@@ -151,6 +166,11 @@ const QuotePage = () => {
   const currentEquipmentList = equipmentType === "maquinaria" ? machinery : vehicles;
   const selectedItem = currentEquipmentList.find(e => e.id === selectedEquipment);
 
+  // The price list only applies to excavators; any other equipment keeps the plain request.
+  const offersExcavatorTypes =
+    equipmentType === "maquinaria" && excavatorTypes.length > 0 && isExcavatorEquipment(selectedItem?.name, selectedItem?.category);
+  const excavatorType = offersExcavatorTypes ? excavatorTypes.find((t) => t.id === excavatorTypeId) : undefined;
+
   const calculateDays = () => {
     if (!startDate || !endDate) return 0;
     return Math.max(1, differenceInDays(endDate, startDate) + 1);
@@ -158,6 +178,8 @@ const QuotePage = () => {
 
   /** Discount tiers: 1-6 días 0%, 7-29 días 10%, 30+ días 20% */
   const estimatePrice = () => {
+    // With an excavator type the total comes from the price list, so no second estimate is shown.
+    if (excavatorType) return null;
     if (!selectedItem?.daily_rate || !startDate || !endDate) return null;
     const days = calculateDays();
     const rate = Number(selectedItem.daily_rate);
@@ -191,6 +213,12 @@ const QuotePage = () => {
       return;
     }
 
+    const hours = Number(hoursPerDay);
+    if (excavatorType?.unit === "hour" && !(hours >= 1 && hours <= 24)) {
+      setErrors({ hoursPerDay: "Las horas por día deben estar entre 1 y 24" });
+      return;
+    }
+
     const result = quoteSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
@@ -214,7 +242,7 @@ const QuotePage = () => {
 
 Tipo: ${quoteType}
 Equipo: ${equipmentName}
-Categoría: ${selectedItem?.category || "N/A"}
+Categoría: ${selectedItem?.category || "N/A"}${excavatorType ? `\nTipo de excavadora: ${excavatorType.name}` : ""}
 
 Período de alquiler:
 - Fecha inicio: ${format(startDate!, "PPP", { locale: es })}
@@ -247,6 +275,13 @@ ${formData.message || "Sin mensaje adicional"}${(() => {
           user_id: user?.id ?? null,
           referral_code: refCode,
           ...attr,
+          ...(excavatorType
+            ? {
+                quote_rate_id: excavatorType.id,
+                quote_days: days,
+                quote_hours_per_day: excavatorType.unit === "hour" ? hours : null,
+              }
+            : {}),
         })
         .select("id")
         .maybeSingle();
@@ -471,6 +506,48 @@ ${formData.message || "Sin mensaje adicional"}${(() => {
                           {selectedItem.brand && <p className="text-sm text-muted-foreground">{selectedItem.brand} {selectedItem.model}</p>}
                           {selectedItem.category && <p className="text-xs text-primary">{selectedItem.category}</p>}
                         </div>
+                      </div>
+                    )}
+
+                    {offersExcavatorTypes && (
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label htmlFor="excavator-type">Tipo de excavadora</Label>
+                          <Select value={excavatorTypeId} onValueChange={setExcavatorTypeId}>
+                            <SelectTrigger id="excavator-type">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={NO_EXCAVATOR_TYPE}>No estoy seguro</SelectItem>
+                              {excavatorTypes.map((t) => (
+                                <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {excavatorType?.description && <p className="text-xs text-muted-foreground">{excavatorType.description}</p>}
+                        </div>
+                        {excavatorType?.unit === "hour" && (
+                          <div className="space-y-2">
+                            <Label htmlFor="hours-per-day">Horas de trabajo por día</Label>
+                            <Input
+                              id="hours-per-day"
+                              type="number"
+                              inputMode="decimal"
+                              min={1}
+                              max={24}
+                              step={0.5}
+                              value={hoursPerDay}
+                              onChange={(e) => setHoursPerDay(e.target.value)}
+                              className={errors.hoursPerDay ? "border-destructive" : ""}
+                            />
+                            {errors.hoursPerDay && <p className="text-xs text-destructive">{errors.hoursPerDay}</p>}
+                          </div>
+                        )}
+                        {excavatorType && (
+                          <p className="text-xs text-muted-foreground sm:col-span-2">
+                            Al enviar la solicitud calculamos el total y lo verás en "Mis solicitudes" al iniciar sesión con este correo.
+                          </p>
+                        )}
                       </div>
                     )}
 

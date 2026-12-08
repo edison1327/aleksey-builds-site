@@ -681,6 +681,16 @@ export type Database = {
           message: string
           name: string
           phone: string | null
+          quote_days: number | null
+          quote_hours_per_day: number | null
+          quote_rate_id: string | null
+          quote_rate_name: string | null
+          quote_subtotal: number | null
+          quote_tax: number | null
+          quote_tax_included: boolean | null
+          quote_total: number | null
+          quote_unit: string | null
+          quote_unit_price: number | null
           referral_code: string | null
           segment: string | null
           sla_breached: boolean
@@ -717,6 +727,16 @@ export type Database = {
           message: string
           name: string
           phone?: string | null
+          quote_days?: number | null
+          quote_hours_per_day?: number | null
+          quote_rate_id?: string | null
+          quote_rate_name?: string | null
+          quote_subtotal?: number | null
+          quote_tax?: number | null
+          quote_tax_included?: boolean | null
+          quote_total?: number | null
+          quote_unit?: string | null
+          quote_unit_price?: number | null
           referral_code?: string | null
           segment?: string | null
           sla_breached?: boolean
@@ -752,6 +772,16 @@ export type Database = {
           message?: string
           name?: string
           phone?: string | null
+          quote_days?: number | null
+          quote_hours_per_day?: number | null
+          quote_rate_id?: string | null
+          quote_rate_name?: string | null
+          quote_subtotal?: number | null
+          quote_tax?: number | null
+          quote_tax_included?: boolean | null
+          quote_total?: number | null
+          quote_unit?: string | null
+          quote_unit_price?: number | null
           referral_code?: string | null
           segment?: string | null
           sla_breached?: boolean
@@ -1050,6 +1080,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "employee_certifications_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_schedules: {
+        Row: {
+          created_at: string
+          employee_id: string
+          end_time: string
+          id: string
+          note: string | null
+          start_time: string
+          updated_at: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          employee_id: string
+          end_time: string
+          id?: string
+          note?: string | null
+          start_time: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          end_time?: string
+          id?: string
+          note?: string | null
+          start_time?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_schedules_employee_id_fkey"
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
@@ -1437,6 +1509,43 @@ export type Database = {
           url?: string | null
           user_agent?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      excavator_rates: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          rate: number
+          sort_order: number
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          rate: number
+          sort_order?: number
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          rate?: number
+          sort_order?: number
+          unit?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -4326,6 +4435,7 @@ export type Database = {
           certifications_visible: boolean
           company_name: string | null
           created_at: string
+          excavator_prices_include_igv: boolean
           favicon_url: string | null
           footer_copyright: string | null
           footer_copyright_en: string | null
@@ -4352,6 +4462,7 @@ export type Database = {
           certifications_visible?: boolean
           company_name?: string | null
           created_at?: string
+          excavator_prices_include_igv?: boolean
           favicon_url?: string | null
           footer_copyright?: string | null
           footer_copyright_en?: string | null
@@ -4377,6 +4488,7 @@ export type Database = {
           certifications_visible?: boolean
           company_name?: string | null
           created_at?: string
+          excavator_prices_include_igv?: boolean
           favicon_url?: string | null
           footer_copyright?: string | null
           footer_copyright_en?: string | null
@@ -6085,6 +6197,15 @@ export type Database = {
           id: string
           start_date: string
           status: string
+        }[]
+      }
+      get_excavator_types: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          id: string
+          name: string
+          unit: string
         }[]
       }
       get_executive_kpis: {

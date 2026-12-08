@@ -45,10 +45,12 @@ import { REQUEST_STATUSES, requestStatusLabel, type RequestStatus } from "@/lib/
 import { logAction } from "@/lib/auditLog";
 import { isQuoteMessage } from "@/lib/quoteMessage";
 import AdminQuoteForm from "@/components/admin/AdminQuoteForm";
+import QuotePricing from "@/components/admin/QuotePricing";
+import type { StoredQuotePrice } from "@/lib/excavatorPricing";
 import QuoteWhatsAppInvite from "@/components/admin/QuoteWhatsAppInvite";
 import { useAuth } from "@/hooks/useAuth";
 
-interface QuoteMessage {
+interface QuoteMessage extends StoredQuotePrice {
   id: string;
   name: string;
   email: string;
@@ -525,6 +527,14 @@ const AdminQuotes = () => {
                     </pre>
                   </CardContent>
                 </Card>
+
+                <QuotePricing
+                  quote={selected}
+                  onSaved={(price) => {
+                    setQuotes((prev) => prev.map((q) => (q.id === selected.id ? { ...q, ...price } : q)));
+                    setSelected({ ...selected, ...price });
+                  }}
+                />
 
                 <RequestTracking
                   messageId={selected.id}

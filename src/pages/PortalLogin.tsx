@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,11 +10,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, UserCircle2, LogIn, UserPlus } from "lucide-react";
 import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { EMPLOYEE_PORTAL_PATH, safeNextPath } from "@/lib/employeePortal";
 
 const PortalLogin = () => {
   const { signIn, signUp } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,7 +41,14 @@ const PortalLogin = () => {
       return;
     }
     toast({ title: "Bienvenido", description: "Sesión iniciada correctamente." });
-    navigate("/mi-cuenta");
+    // Employees land on their own view; everyone else on the client account.
+    const next = safeNextPath(searchParams.get("next"));
+    if (next) return navigate(next);
+    const { data: session } = await supabase.auth.getUser();
+    const { data: employee } = session.user
+      ? await supabase.from("employees").select("id").eq("user_id", session.user.id).limit(1)
+      : { data: null };
+    navigate(employee?.length ? EMPLOYEE_PORTAL_PATH : "/mi-cuenta");
   };
 
   return (

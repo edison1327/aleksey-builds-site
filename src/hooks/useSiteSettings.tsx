@@ -23,6 +23,7 @@ interface SiteSettings {
   privacy_updated_at: string | null;
   certifications: string[];
   certifications_visible: boolean;
+  excavator_prices_include_igv: boolean;
   created_at: string;
   updated_at: string;
 }

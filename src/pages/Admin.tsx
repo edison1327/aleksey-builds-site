@@ -12,7 +12,7 @@ import {
   Mail, Users, Settings, LayoutDashboard, Info, Briefcase, Heart, Image,
   Menu, Search, ChevronLeft, ChevronRight, X, Quote, Navigation, BarChart3, Share2,
   FileText, TrendingUp, UserCog, MessageSquareQuote, Newspaper, History, Command, CalendarRange, Activity, Database, Bug, FolderLock, Gift, Kanban, MapPin, Webhook, Bell, AlarmClock, Trash2, Wrench, ClipboardCheck, ShoppingCart
-  , WifiOff, FileSignature, Handshake, Zap, AlertTriangle, Brain, KeyRound, ClipboardList, FileSpreadsheet, Layers, Award, Timer, ShieldCheck } from "lucide-react";
+  , WifiOff, FileSignature, Handshake, Zap, AlertTriangle, Brain, KeyRound, ClipboardList, FileSpreadsheet, Layers, Award, Timer, ShieldCheck, Calculator } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Area, AreaChart, PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import AdminHero from "@/components/admin/AdminHero";
@@ -23,6 +23,7 @@ import AdminVehicles from "@/components/admin/AdminVehicles";
 import AdminContact from "@/components/admin/AdminContact";
 import AdminHomeSections from "@/components/admin/AdminHomeSections";
 import AdminLegalContent from "@/components/admin/AdminLegalContent";
+import AdminExcavatorRates from "@/components/admin/AdminExcavatorRates";
 import AdminMessages from "@/components/admin/AdminMessages";
 import AdminQuotes from "@/components/admin/AdminQuotes";
 import AdminJobApplications from "@/components/admin/AdminJobApplications";
@@ -303,6 +304,7 @@ const Admin = () => {
     { id: "contact", label: "Contacto", icon: Settings, category: "comunicacion" },
     { id: "messages", label: "Mensajes", icon: Mail, category: "comunicacion", badgeKey: "messages" },
     { id: "quotes", label: "Solicitudes", icon: FileText, category: "comunicacion", badgeKey: "quotes" },
+    { id: "excavator-rates", label: "Precios de excavadoras", icon: Calculator, category: "comunicacion", adminOnly: true },
     { id: "bookings", label: "Reservas", icon: CalendarRange, category: "comunicacion", badgeKey: "bookings" },
     { id: "calendar", label: "Calendario operativo", icon: CalendarRange, category: "operaciones" },
     { id: "inventory", label: "Inventario & Mantto.", icon: Wrench, category: "operaciones" },
@@ -611,6 +613,7 @@ const Admin = () => {
       case "contact": return <AdminContact />;
       case "messages": return <AdminMessages />;
       case "quotes": return <AdminQuotes />;
+      case "excavator-rates": return <AdminExcavatorRates />;
       case "bookings": return <AdminBookings />;
       case "calendar": return <AdminOperationsCalendar />;
       case "inventory": return <AdminInventory />;

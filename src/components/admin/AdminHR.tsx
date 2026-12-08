@@ -14,6 +14,10 @@ import { Users, Clock, CalendarOff, Wallet, Plus, Check, X, Play, Award, Downloa
 import { toast } from "@/components/ui/sonner";
 import { format } from "date-fns";
 import { exportCsv } from "@/lib/exportCsv";
+import EmployeeScheduleEditor from "@/components/admin/EmployeeScheduleEditor";
+import { EMPLOYEE_PORTAL_PATH } from "@/lib/employeePortal";
+
+const NO_ACCOUNT = "none";
 
 type Employee = any;
 type Cert = any;
@@ -64,6 +68,17 @@ export default function AdminHR() {
   };
 
   useEffect(() => { load(); }, []);
+
+  // Sign-in accounts, to link one to an employee so they can open "Mi trabajo".
+  const [accounts, setAccounts] = useState<{ id: string; email: string }[]>([]);
+  const dialogOpen = !!empDlg;
+  useEffect(() => {
+    if (!dialogOpen || accounts.length) return;
+    supabase.functions.invoke("manage-users", { body: { action: "list" } }).then(({ data }) => {
+      const users = ((data?.users ?? []) as { id: string; email: string | null }[]).filter((u) => u.email);
+      setAccounts(users.map((u) => ({ id: u.id, email: u.email as string })).sort((a, b) => a.email.localeCompare(b.email)));
+    });
+  }, [dialogOpen, accounts.length]);
 
   const empById = useMemo(() => Object.fromEntries(employees.map((e) => [e.id, e])), [employees]);
   const woById = useMemo(() => Object.fromEntries(workOrders.map((w) => [w.id, w])), [workOrders]);
@@ -471,6 +486,27 @@ export default function AdminHR() {
               <div className="md:col-span-2"><Label>Dirección</Label><Input value={empDlg.address || ""} onChange={(e) => setEmpDlg({ ...empDlg, address: e.target.value })} /></div>
               <div className="md:col-span-2"><Label>Contacto emergencia</Label><Input value={empDlg.emergency_contact || ""} onChange={(e) => setEmpDlg({ ...empDlg, emergency_contact: e.target.value })} /></div>
               <div className="md:col-span-2"><Label>Notas</Label><Textarea value={empDlg.notes || ""} onChange={(e) => setEmpDlg({ ...empDlg, notes: e.target.value })} /></div>
+              <div className="md:col-span-2 space-y-1.5">
+                <Label htmlFor="emp-account">Cuenta de acceso</Label>
+                <Select value={empDlg.user_id || NO_ACCOUNT} onValueChange={(v) => setEmpDlg({ ...empDlg, user_id: v === NO_ACCOUNT ? null : v })}>
+                  <SelectTrigger id="emp-account"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_ACCOUNT}>Sin cuenta</SelectItem>
+                    {accounts
+                      .filter((a) => a.id === empDlg.user_id || !employees.some((e) => e.user_id === a.id))
+                      .map((a) => <SelectItem key={a.id} value={a.id}>{a.email}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Con esa cuenta el empleado entra a <span className="font-medium">{EMPLOYEE_PORTAL_PATH}</span> y ve solo sus datos, su horario y sus permisos, sin acceso al panel. Las cuentas se crean en Usuarios.
+                </p>
+              </div>
+              <div className="md:col-span-2 space-y-2 border-t pt-3">
+                <Label>Horario de trabajo</Label>
+                {empDlg.id
+                  ? <EmployeeScheduleEditor employeeId={empDlg.id} />
+                  : <p className="text-sm text-muted-foreground">Guarda al empleado y vuelve a abrirlo para asignarle un horario.</p>}
+              </div>
             </div>
           )}
           <DialogFooter>

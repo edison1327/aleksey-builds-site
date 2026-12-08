@@ -11,7 +11,16 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { logAction } from "@/lib/auditLog";
 import { Loader2 } from "lucide-react";
-import { PANEL_QUOTE_TYPES, buildPanelQuoteMessage, type PanelQuoteType } from "@/lib/quoteMessage";
+import { PANEL_QUOTE_TYPES, buildPanelQuoteMessage, rentalDays, type PanelQuoteType } from "@/lib/quoteMessage";
+import {
+  DEFAULT_HOURS_PER_DAY,
+  computeQuotePrice,
+  formatPEN,
+  rateUnitLabel,
+  type ExcavatorRate,
+} from "@/lib/excavatorPricing";
+
+const NO_RATE = "none";
 
 const schema = z
   .object({
@@ -55,8 +64,42 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [rates, setRates] = useState<ExcavatorRate[]>([]);
+  const [includesIgv, setIncludesIgv] = useState(false);
+  const [rateId, setRateId] = useState(NO_RATE);
+  const [hoursPerDay, setHoursPerDay] = useState(String(DEFAULT_HOURS_PER_DAY));
   const { toast } = useToast();
   const { user } = useAuth();
+
+  // Price list and IGV setting, to preview the total; the database computes the stored one.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    supabase
+      .from("excavator_rates")
+      .select("*")
+      .order("sort_order")
+      .then(({ data }) => {
+        if (!cancelled) setRates(((data as ExcavatorRate[] | null) ?? []).filter((r) => r.is_active));
+      });
+    supabase
+      .from("site_settings")
+      .select("*")
+      .order("created_at")
+      .then(({ data }) => {
+        const row = (data as { excavator_prices_include_igv?: boolean }[] | null)?.[0];
+        if (!cancelled) setIncludesIgv(Boolean(row?.excavator_prices_include_igv));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  const rate = type === "machinery" ? rates.find((r) => r.id === rateId) : undefined;
+  const days = rentalDays(form.startDate, form.endDate);
+  const pricePreview = rate
+    ? computeQuotePrice({ unit: rate.unit, rate: Number(rate.rate), days, hoursPerDay: Number(hoursPerDay), includesIgv })
+    : null;
 
   useEffect(() => {
     if (!open) return;
@@ -96,6 +139,12 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
       setErrors(next);
       return;
     }
+    if (rate && !pricePreview) {
+      setErrors({
+        price: days > 0 ? "Las horas por día deben estar entre 1 y 24." : "Indica las fechas de inicio y fin para calcular el total.",
+      });
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -117,6 +166,13 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
             notes: v.notes,
             registeredBy: user?.email ?? undefined,
           }),
+          ...(rate
+            ? {
+                quote_rate_id: rate.id,
+                quote_days: days,
+                quote_hours_per_day: rate.unit === "hour" ? Number(hoursPerDay) : null,
+              }
+            : {}),
         })
         .select("id")
         .maybeSingle();
@@ -139,6 +195,8 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
       });
       setForm(EMPTY);
       setErrors({});
+      setRateId(NO_RATE);
+      setHoursPerDay(String(DEFAULT_HOURS_PER_DAY));
       onCreated();
       onOpenChange(false);
     } catch (err) {
@@ -225,6 +283,74 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
             {field("startDate", "Fecha de inicio", { type: "date" })}
             {field("endDate", "Fecha de fin", { type: "date", min: form.startDate || undefined })}
           </div>
+
+          {type === "machinery" && rates.length > 0 && (
+            <div className="rounded-lg border p-4 space-y-3">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="quote-rate">Tipo de excavadora (precio)</Label>
+                  <Select
+                    value={rateId}
+                    onValueChange={(value) => {
+                      setRateId(value);
+                      setErrors((prev) => ({ ...prev, price: "" }));
+                    }}
+                  >
+                    <SelectTrigger id="quote-rate">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_RATE}>Sin precio por ahora</SelectItem>
+                      {rates.map((r) => (
+                        <SelectItem key={r.id} value={r.id}>
+                          {r.name} · {formatPEN(Number(r.rate))} {rateUnitLabel(r.unit)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {rate?.unit === "hour" && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="quote-hours">Horas por día</Label>
+                    <Input
+                      id="quote-hours"
+                      type="number"
+                      inputMode="decimal"
+                      min={1}
+                      max={24}
+                      step={0.5}
+                      value={hoursPerDay}
+                      onChange={(e) => {
+                        setHoursPerDay(e.target.value);
+                        setErrors((prev) => ({ ...prev, price: "" }));
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+              {rate && (
+                <p className="text-sm" aria-live="polite">
+                  {pricePreview ? (
+                    <>
+                      Total{pricePreview.tax == null ? " (IGV incluido)" : " con IGV"}:{" "}
+                      <span className="font-semibold text-primary">{formatPEN(pricePreview.total)}</span>
+                      <span className="text-muted-foreground">
+                        {" "}· {days} día{days > 1 ? "s" : ""}
+                        {pricePreview.tax != null && ` · subtotal ${formatPEN(pricePreview.subtotal)}`}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">Indica las fechas de inicio y fin para ver el total.</span>
+                  )}
+                </p>
+              )}
+              {errors.price && (
+                <p className="text-xs text-destructive" role="alert">
+                  {errors.price}
+                </p>
+              )}
+            </div>
+          )}
 
           {field("projectLocation", "Ubicación del proyecto", { maxLength: 200, autoComplete: "off" })}
 

@@ -21,6 +21,7 @@ const AdminLogin = lazy(() => import("@/pages/AdminLogin"));
 const PortalLogin = lazy(() => import("@/pages/PortalLogin"));
 const MyQuotesPage = lazy(() => import("@/pages/MyQuotesPage"));
 const MyAccountPage = lazy(() => import("@/pages/MyAccountPage"));
+const MyWorkPage = lazy(() => import("@/pages/MyWorkPage"));
 const ReferralsPage = lazy(() => import("@/pages/ReferralsPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
@@ -71,6 +72,7 @@ const AnimatedRoutes = () => {
             <Route path="/portal/login" element={<PortalLogin />} />
             <Route path="/mis-solicitudes" element={<MyQuotesPage />} />
             <Route path="/mi-cuenta" element={<MyAccountPage />} />
+            <Route path="/mi-trabajo" element={<MyWorkPage />} />
             <Route path="/mis-ot" element={<OperatorWorkOrders />} />
             <Route path="/referidos" element={<ReferralsPage />} />
             <Route path="/privacidad" element={<PrivacyPage />} />

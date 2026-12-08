@@ -18,11 +18,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ClientRequestTracking from "@/components/portal/ClientRequestTracking";
 import { isQuoteMessage } from "@/lib/quoteMessage";
 import { requestStatusLabel } from "@/lib/requestStatus";
+import QuotePriceSummary from "@/components/QuotePriceSummary";
+import { QUOTE_PRICE_COLUMNS, formatPEN, type StoredQuotePrice } from "@/lib/excavatorPricing";
 import ClientBookings from "@/components/portal/ClientBookings";
 import ClientDocuments from "@/components/portal/ClientDocuments";
 import LeaveReviewForm from "@/components/portal/LeaveReviewForm";
 
-interface MyMessage {
+interface MyMessage extends StoredQuotePrice {
   id: string;
   name: string;
   email: string;
@@ -86,13 +88,13 @@ const MyQuotesPage = () => {
     const load = async () => {
       const { data, error } = await supabase
         .from("contact_messages")
-        .select("id, name, email, phone, message, status, created_at, user_id")
+        .select(`id, name, email, phone, message, status, created_at, user_id, ${QUOTE_PRICE_COLUMNS}`)
         .or(`user_id.eq.${user.id},email.eq.${user.email}`)
         .is("deleted_at", null)
         .order("created_at", { ascending: false });
       if (!error && data) {
-        setMessages(data as MyMessage[]);
-        computeUnread(data as MyMessage[]);
+        setMessages(data as unknown as MyMessage[]);
+        computeUnread(data as unknown as MyMessage[]);
       }
       setLoading(false);
     };
@@ -131,6 +133,9 @@ const MyQuotesPage = () => {
         details: [
           { label: "Estado", value: requestStatusLabel(m.status) },
           { label: "Fecha", value: format(new Date(m.created_at), "PPp", { locale: es }) },
+          ...(m.quote_total != null
+            ? [{ label: m.quote_tax == null ? "Total (IGV incluido)" : "Total con IGV", value: formatPEN(Number(m.quote_total)) }]
+            : []),
         ],
         message: m.message,
       }, `solicitud-${m.id.slice(0, 8)}.pdf`);
@@ -221,6 +226,7 @@ const MyQuotesPage = () => {
                         </CardHeader>
                         <CardContent className="space-y-3">
                           <pre className="text-sm whitespace-pre-wrap font-sans line-clamp-6 text-muted-foreground">{m.message}</pre>
+                          <QuotePriceSummary price={m} />
                           <div className="flex gap-2 flex-wrap">
                             <Button size="sm" variant={unread[m.id] ? "default" : "outline"} onClick={() => openChat(m)} className="relative">
                               <MessageSquare className="h-3.5 w-3.5 mr-1" /> Seguimiento y chat
