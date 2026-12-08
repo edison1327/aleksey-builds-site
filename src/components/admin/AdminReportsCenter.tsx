@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/exportCsv";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -196,9 +197,9 @@ export default function AdminReportsCenter() {
   const exportCSV = () => {
     if (!rows.length) return toast.error("Ejecuta el reporte primero");
     const cols = config.columns.length ? config.columns : Object.keys(rows[0]);
-    const header = cols.join(",");
+    const header = cols.map(csvCell).join(",");
     const body = rows
-      .map((r) => cols.map((c) => JSON.stringify(r[c] ?? "")).join(","))
+      .map((r) => cols.map((c) => csvCell(r[c] !== null && typeof r[c] === "object" ? JSON.stringify(r[c]) : r[c])).join(","))
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + "\n" + body], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);

@@ -218,7 +218,6 @@ const Admin = () => {
           table: 'contact_messages'
         },
         (payload) => {
-          console.log('New message received:', payload);
           const message = payload.new as { message?: string; name?: string };
           const isQuote = message.message?.startsWith('[Cotización');
           
@@ -533,6 +532,10 @@ const Admin = () => {
   );
 
   const renderContent = () => {
+    // A module opened by its address must also be one this role has in its menu.
+    if (!menuItems.some((m) => m.id === activeTab)) {
+      return <DashboardOverview onNavigateToMessages={() => setActiveTab("messages")} />;
+    }
     switch (activeTab) {
       case "dashboard": return <DashboardOverview onNavigateToMessages={() => setActiveTab("messages")} />;
       case "analytics": return <AdminAnalytics />;

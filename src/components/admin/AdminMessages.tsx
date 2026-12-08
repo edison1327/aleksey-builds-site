@@ -76,7 +76,6 @@ const AdminMessages = () => {
           table: 'contact_messages'
         },
         (payload) => {
-          console.log('New message received:', payload);
           const newMessage = payload.new as Message;
           
           // Add to messages list
@@ -114,7 +113,6 @@ const AdminMessages = () => {
           table: 'contact_messages'
         },
         (payload) => {
-          console.log('Message updated:', payload);
           const updatedMessage = payload.new as Message;
           setMessages((prev) => 
             prev.map((msg) => msg.id === updatedMessage.id ? updatedMessage : msg)
@@ -129,7 +127,6 @@ const AdminMessages = () => {
           table: 'contact_messages'
         },
         (payload) => {
-          console.log('Message deleted:', payload);
           const deletedId = (payload.old as { id: string }).id;
           setMessages((prev) => prev.filter((msg) => msg.id !== deletedId));
         }

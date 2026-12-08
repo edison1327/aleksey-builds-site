@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 
@@ -66,12 +65,11 @@ async function getAdminEmail(): Promise<string> {
     return RESEND_TEST_EMAIL;
   }
 
-  console.log("Using admin email from CMS:", data.email);
+  
   return data.email;
 }
 
 async function sendEmail(args: { to: string[]; subject: string; html: string; replyTo?: string }) {
-  console.log(`Sending email to: ${args.to.join(", ")}`);
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -132,8 +130,6 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
     const { name, email, phone, message } = parsed.data;
-
-    console.log(`Processing contact notification from: ${name} - ${email}`);
 
     const adminEmail = await getAdminEmail();
 
@@ -249,4 +245,4 @@ const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+Deno.serve(handler);

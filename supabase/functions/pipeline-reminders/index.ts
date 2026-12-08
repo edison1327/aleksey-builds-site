@@ -1,11 +1,20 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isAdminRequest } from '../_shared/require-admin.ts';
+import { authenticateCronRequest } from '../_shared/cron-auth.ts';
 
 const render = (tpl: string, vars: Record<string, string>) =>
   tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  // Runs for the scheduler (shared secret) or for an administrator pressing the button in the panel.
+  if (authenticateCronRequest(req) !== null && !(await isAdminRequest(req))) {
+    return new Response(JSON.stringify({ error: 'No autorizado' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

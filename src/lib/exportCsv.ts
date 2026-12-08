@@ -7,14 +7,21 @@ export type CsvColumn<T> = {
   format?: (value: unknown, row: T) => string;
 };
 
-const escapeCell = (value: unknown): string => {
+/**
+ * One CSV cell. Text a visitor wrote that starts like a formula (= + - @) gets a leading apostrophe,
+ * so a spreadsheet shows it as text instead of running it.
+ */
+export const csvCell = (value: unknown): string => {
   if (value === null || value === undefined) return "";
   let str = typeof value === "string" ? value : String(value);
   // Strip control chars that break Excel
   str = str.replace(/[\r\n]+/g, " ").replace(/\t/g, " ");
+  if (typeof value === "string" && /^\s*[=+\-@]/.test(str)) str = `'${str}`;
   if (/[",;]/.test(str)) str = `"${str.replace(/"/g, '""')}"`;
   return str;
 };
+
+const escapeCell = csvCell;
 
 export function exportCsv<T>(
   filename: string,

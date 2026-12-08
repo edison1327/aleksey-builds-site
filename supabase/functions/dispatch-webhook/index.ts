@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isAdminRequest } from '../_shared/require-admin.ts';
 
 async function sign(secret: string, body: string) {
   const key = await crypto.subtle.importKey(
@@ -12,6 +13,12 @@ async function sign(secret: string, body: string) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  if (!(await isAdminRequest(req))) {
+    return new Response(JSON.stringify({ error: 'No autorizado' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
   try {
     const { event, payload, webhook_id } = await req.json();

@@ -1,3 +1,4 @@
+import SignedMediaImage from "@/components/operator/SignedMediaImage";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -218,11 +219,7 @@ export default function AdminIncidents() {
                       {inc.resolved_at && <span>Cerrada: {format(new Date(inc.resolved_at), "dd MMM HH:mm", { locale: es })}</span>}
                     </div>
                   </div>
-                  {inc.photo_url && (
-                    <a href={inc.photo_url} target="_blank" rel="noreferrer" className="shrink-0">
-                      <img src={inc.photo_url} alt="" className="h-24 w-24 object-cover rounded-md border border-border" loading="lazy" />
-                    </a>
-                  )}
+                  <SignedMediaImage value={inc.photo_url} alt="" linked className="h-24 w-24 object-cover rounded-md border border-border" />
                 </div>
 
                 {inc.status !== "resolved" && inc.status !== "dismissed" && (

@@ -1,3 +1,4 @@
+import { MEDIA_LINK_SECONDS } from "@/lib/workOrderMedia";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export function PhotoUploader({ workOrderId, userId, kind, label }: Props) {
     for (const p of rows) {
       const { data: signed } = await supabase.storage
         .from("work-order-media")
-        .createSignedUrl(p.storage_path, 3600);
+        .createSignedUrl(p.storage_path, MEDIA_LINK_SECONDS);
       p._url = signed?.signedUrl;
     }
     setPhotos(rows);

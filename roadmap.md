@@ -10,5 +10,6 @@
 - [x] Seguimiento visible para el cliente en "Mis solicitudes" (estados y comentarios compartidos).
 - [x] Isotipo de la pantalla de carga: se usa el icono del sitio cargado en el panel.
 - [x] Enlace de WhatsApp comprobado con +51 968 140 319 (el envío real lo hace el usuario).
-- [ ] Revisar el escaneo de seguridad profundo cuando termine y corregir hallazgos.
+- [x] Escaneo de seguridad profundo revisado.
 - [ ] Publicar cuando termine el escaneo profundo.
+- [x] Avisos del escaneo profundo corregidos; queda a decisión del usuario el del asistente público del sitio.

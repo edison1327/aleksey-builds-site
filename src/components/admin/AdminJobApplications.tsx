@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/exportCsv";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -132,16 +133,18 @@ const AdminJobApplications = () => {
     const headers = ["Nombre", "Email", "Teléfono", "Posición", "Estado", "Mensaje", "Tiene CV", "Fecha"];
     
     // CSV rows
-    const rows = applications.map((app) => [
-      `"${app.name.replace(/"/g, '""')}"`,
-      `"${app.email}"`,
-      `"${app.phone}"`,
-      `"${app.position.replace(/"/g, '""')}"`,
-      `"${statusLabels[app.status] || app.status}"`,
-      `"${(app.message || "").replace(/"/g, '""').replace(/\n/g, " ")}"`,
-      app.resume_url ? "Sí" : "No",
-      `"${format(new Date(app.created_at), "dd/MM/yyyy HH:mm", { locale: es })}"`,
-    ]);
+    const rows = applications.map((app) =>
+      [
+        app.name,
+        app.email,
+        app.phone,
+        app.position,
+        statusLabels[app.status] || app.status,
+        app.message || "",
+        app.resume_url ? "Sí" : "No",
+        format(new Date(app.created_at), "dd/MM/yyyy HH:mm", { locale: es }),
+      ].map(csvCell),
+    );
 
     // Combine headers and rows
     const csvContent = [

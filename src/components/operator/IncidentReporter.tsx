@@ -1,3 +1,4 @@
+import SignedMediaImage from "@/components/operator/SignedMediaImage";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -73,12 +74,8 @@ export function IncidentReporter({ workOrderId, userId }: { workOrderId: string;
         const { error: upErr } = await supabase.storage
           .from("work-order-media")
           .upload(path, blob, { contentType: "image/jpeg", upsert: false });
-        if (!upErr) {
-          const { data: signed } = await supabase.storage
-            .from("work-order-media")
-            .createSignedUrl(path, 60 * 60 * 24 * 365);
-          photo_url = signed?.signedUrl || null;
-        }
+        // The storage path is saved, never a link: links are signed for a few minutes when shown.
+        if (!upErr) photo_url = path;
       }
 
 
@@ -161,7 +158,7 @@ export function IncidentReporter({ workOrderId, userId }: { workOrderId: string;
               </div>
               {i.category && <p className="text-xs text-muted-foreground mt-1">{i.category}</p>}
               {i.description && <p className="text-xs mt-1 whitespace-pre-wrap">{i.description}</p>}
-              {i.photo_url && <img src={i.photo_url} className="mt-2 max-h-32 rounded border border-border" alt="" loading="lazy" />}
+              <SignedMediaImage value={i.photo_url} className="mt-2 max-h-32 rounded border border-border" alt="" />
               <p className="text-[10px] text-muted-foreground mt-1">{format(new Date(i.created_at), "dd MMM HH:mm", { locale: es })}</p>
             </div>
           ))}

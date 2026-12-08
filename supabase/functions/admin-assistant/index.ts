@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 
@@ -66,7 +65,7 @@ async function gatherContext(client: ReturnType<typeof createClient>) {
   };
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
@@ -111,7 +110,8 @@ Reglas:
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [{ role: "system", content: system }, ...parsed.data.messages],
+        // Only the server writes system instructions; a caller-supplied one is dropped.
+        messages: [{ role: "system", content: system }, ...parsed.data.messages.filter((m) => m.role !== "system")],
         stream: true,
       }),
     });

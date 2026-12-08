@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 
@@ -108,7 +107,7 @@ const SYSTEM_PROMPT = `Eres el asistente virtual inteligente de **Aleksey**, una
 
 **Sobre cobertura**: "Trabajamos en todo el Perú, con presencia principal en Lima, Arequipa, Cusco y Trujillo."`;
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -138,7 +137,9 @@ serve(async (req) => {
         400
       );
     }
-    const { messages } = parsed.data;
+    // Only the server writes system instructions; a caller-supplied one is dropped.
+    const messages = parsed.data.messages.filter((m) => m.role !== "system");
+    if (messages.length === 0) return jsonResponse({ error: "Mensajes inválidos" }, 400);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {

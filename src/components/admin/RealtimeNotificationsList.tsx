@@ -130,7 +130,6 @@ export const RealtimeNotificationsList = ({ onNavigateToMessages }: RealtimeNoti
           table: "contact_messages",
         },
         (payload) => {
-          console.log("Realtime notification update:", payload);
           fetchNotifications();
         }
       )
