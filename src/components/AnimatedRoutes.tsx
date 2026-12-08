@@ -31,6 +31,7 @@ const ContractSignPage = lazy(() => import("@/pages/ContractSignPage"));
 const MarketplacePage = lazy(() => import("@/pages/MarketplacePage"));
 const RfqPortalPage = lazy(() => import("@/pages/RfqPortalPage"));
 const StatusPage = lazy(() => import("@/pages/StatusPage"));
+const OAuthConsent = lazy(() => import("@/pages/OAuthConsent"));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
 
 const RouteFallback = () => (
@@ -81,6 +82,7 @@ const AnimatedRoutes = () => {
             <Route path="/rfq/:token" element={<RfqPortalPage />} />
             <Route path="/estado" element={<StatusPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

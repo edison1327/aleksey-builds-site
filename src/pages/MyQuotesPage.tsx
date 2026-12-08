@@ -23,6 +23,8 @@ import { QUOTE_PRICE_COLUMNS, formatPEN, type StoredQuotePrice } from "@/lib/exc
 import ClientBookings from "@/components/portal/ClientBookings";
 import ClientDocuments from "@/components/portal/ClientDocuments";
 import LeaveReviewForm from "@/components/portal/LeaveReviewForm";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 interface MyMessage extends StoredQuotePrice {
   id: string;
@@ -149,6 +151,27 @@ const MyQuotesPage = () => {
     // Extract original equipment hint and pre-fill quote
     navigate("/cotizar");
   };
+
+  // Lets an assistant in the visitor's browser read what this page already shows.
+  useWebMCP({
+    name: "list_shown_requests",
+    description:
+      "Lista las solicitudes y cotizaciones que la página Mis solicitudes muestra a la persona que inició sesión, con su estado y total si lo tiene.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_shown_requests", () => {
+        if (authLoading || loading) return "Las solicitudes todavía se están cargando.";
+        if (messages.length === 0) return "No hay solicitudes.";
+        return messages
+          .map((m) => {
+            const total = m.quote_total != null ? ` · Total ${formatPEN(Number(m.quote_total))}` : "";
+            const date = format(new Date(m.created_at), "P", { locale: es });
+            return `${m.id}: ${isQuote(m) ? "Cotización" : "Mensaje"} · ${requestStatusLabel(m.status)} · ${date}${total}`;
+          })
+          .join("\n");
+      }),
+  });
 
   if (authLoading || loading) {
     return <div className="min-h-dvh flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;

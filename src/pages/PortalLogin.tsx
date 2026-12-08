@@ -11,7 +11,8 @@ import { Loader2, UserCircle2, LogIn, UserPlus } from "lucide-react";
 import Footer from "@/components/Footer";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
-import { EMPLOYEE_PORTAL_PATH, safeNextPath } from "@/lib/employeePortal";
+import { EMPLOYEE_PORTAL_PATH } from "@/lib/employeePortal";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 const PortalLogin = () => {
   const { signIn, signUp } = useAuth();
@@ -26,7 +27,9 @@ const PortalLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = tab === "login" ? await signIn(email, password) : await signUp(email, password);
+    // Where the person was headed (a private page or an assistant's connection request); "/" when none.
+    const next = oauthReturnPath(searchParams.get("next"));
+    const { error } = tab === "login" ? await signIn(email, password) : await signUp(email, password, next);
     setLoading(false);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -42,8 +45,7 @@ const PortalLogin = () => {
     }
     toast({ title: "Bienvenido", description: "Sesión iniciada correctamente." });
     // Employees land on their own view; everyone else on the client account.
-    const next = safeNextPath(searchParams.get("next"));
-    if (next) return navigate(next);
+    if (next !== "/") return navigate(next);
     const { data: session } = await supabase.auth.getUser();
     const { data: employee } = session.user
       ? await supabase.from("employees").select("id").eq("user_id", session.user.id).limit(1)

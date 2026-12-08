@@ -45,7 +45,7 @@ interface AuthContextType {
   can: (module: string, action?: PermAction) => boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, returnPath?: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -115,8 +115,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: error as Error | null };
   };
 
-  const signUp = async (email: string, password: string) => {
-    const redirectUrl = `${window.location.origin}/`;
+  const signUp = async (email: string, password: string, returnPath = "/") => {
+    // The confirmation email returns to where the person was headed (already validated by the caller).
+    const redirectUrl = new URL(returnPath, window.location.origin).href;
     const { error } = await supabase.auth.signUp({
       email, password, options: { emailRedirectTo: redirectUrl },
     });

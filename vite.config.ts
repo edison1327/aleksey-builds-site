@@ -4,6 +4,7 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { writeFile } from "fs/promises";
+import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 // Where the panel publishes the site icon (src/lib/faviconPublish.ts).
 const PUBLISHED_FAVICON =
@@ -70,6 +71,7 @@ export default defineConfig(async ({ mode, command }) => ({
   },
   plugins: [
     react(),
+    mcpPlugin(),
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",

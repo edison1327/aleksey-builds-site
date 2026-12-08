@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://rqpcugvaikhqaeoacuhg.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "aleksey-builds-web",
+      "version": "0.1.0",
+      "title": "Aleksey Builds Web"
+    },
+    "tools": [
+      {
+        "name": "list_my_requests",
+        "title": "Mis solicitudes",
+        "description": "Lista las solicitudes de contacto y cotizaciones de la cuenta que inició sesión, con su estado y, si lo tiene, el total calculado en soles.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Cuántas solicitudes devolver, de la más reciente a la más antigua (por defecto 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_request_tracking",
+        "title": "Seguimiento de una solicitud",
+        "description": "Devuelve el historial de una solicitud propia: cambios de estado y comentarios que el equipo compartió con el cliente. Usa el id que entrega list_my_requests.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Id de la solicitud, tal como lo devuelve list_my_requests."
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_equipment",
+        "title": "Maquinaria y vehículos",
+        "description": "Lista la maquinaria o los vehículos publicados en el catálogo del sitio, con su categoría, marca, modelo y disponibilidad.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "maquinaria",
+                "vehiculos"
+              ],
+              "description": "Qué catálogo consultar."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_services",
+        "title": "Servicios",
+        "description": "Lista los servicios publicados en el sitio, con su descripción y características.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_projects",
+        "title": "Proyectos",
+        "description": "Lista los proyectos publicados en el sitio, con su categoría, ubicación y año.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
