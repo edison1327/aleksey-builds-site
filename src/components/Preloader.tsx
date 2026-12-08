@@ -11,10 +11,16 @@ interface LoaderMarkProps {
 
 /** The mark and text shared by the loading screen and the page-change loader. */
 export function LoaderMark({ logoUrl, text, variant = "build", size = "lg" }: LoaderMarkProps) {
-  const box = size === "lg" ? "h-24 w-24" : "h-16 w-16";
+  // Smaller on phones; an uploaded mark may be wider than tall, so only its height is fixed.
+  const box = size === "lg" ? "h-20 w-20 sm:h-24 sm:w-24" : "h-14 w-14 sm:h-16 sm:w-16";
+  const imageBox = size === "lg" ? "h-20 sm:h-24" : "h-14 sm:h-16";
+
+  // An uploaded mark that cannot be loaded (deleted file, no connection) gives way to the built-in one.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imageUrl = logoUrl && logoUrl !== failedUrl ? logoUrl : null;
 
   return (
-    <div className="flex flex-col items-center justify-center">
+    <div className="flex w-full max-w-sm flex-col items-center justify-center px-6">
       <style>{`
         @keyframes facetAssemble {
           0% { opacity: 0; transform: scale(0.75) translateY(8px); }
@@ -48,8 +54,8 @@ export function LoaderMark({ logoUrl, text, variant = "build", size = "lg" }: Lo
         }
       `}</style>
 
-      {logoUrl ? (
-        <img src={logoUrl} alt="" className={`loader-image ${box} object-contain`} />
+      {imageUrl ? (
+        <img src={imageUrl} alt="" decoding="async" onError={() => setFailedUrl(imageUrl)} className={`loader-image ${imageBox} w-auto max-w-[70vw] object-contain sm:max-w-xs`} />
       ) : (
         <svg
           aria-hidden="true"
@@ -67,7 +73,7 @@ export function LoaderMark({ logoUrl, text, variant = "build", size = "lg" }: Lo
       )}
 
       {text && (
-        <span className="mt-3 animate-pulse text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground motion-reduce:animate-none">
+        <span className="mt-3 max-w-full animate-pulse break-words text-center text-[11px] font-medium uppercase leading-relaxed tracking-[0.14em] text-muted-foreground motion-reduce:animate-none sm:text-xs sm:tracking-[0.2em]">
           {text}
         </span>
       )}
@@ -115,7 +121,7 @@ export function Preloader({ variant = "build", override, onDone }: PreloaderProp
   return (
     <div
       aria-label="Cargando contenido"
-      className={`fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[200] flex h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-opacity duration-500 ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >

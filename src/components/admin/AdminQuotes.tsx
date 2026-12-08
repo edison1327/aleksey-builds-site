@@ -32,6 +32,7 @@ import {
   ClipboardList,
   Download,
   FileDown,
+  Plus,
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -41,6 +42,9 @@ import { downloadQuotePdf } from "@/lib/quotePdf";
 import RequestTracking from "@/components/admin/RequestTracking";
 import { REQUEST_STATUSES, requestStatusLabel, type RequestStatus } from "@/lib/requestStatus";
 import { logAction } from "@/lib/auditLog";
+import { isQuoteMessage } from "@/lib/quoteMessage";
+import AdminQuoteForm from "@/components/admin/AdminQuoteForm";
+import { useAuth } from "@/hooks/useAuth";
 
 interface QuoteMessage {
   id: string;
@@ -54,20 +58,7 @@ interface QuoteMessage {
 
 type QuoteType = "machinery" | "vehicle" | "service" | "general";
 
-const QUOTE_MARKERS = [
-  "[cotización de alquiler]",
-  "[cotización de maquinaria",
-  "[cotizacion de maquinaria",
-  "[cotización de vehículo",
-  "[cotizacion de vehiculo",
-  "[cotización de servicio",
-  "[cotizacion de servicio",
-];
-
-const isQuote = (m: QuoteMessage) => {
-  const lower = m.message.toLowerCase();
-  return QUOTE_MARKERS.some((mk) => lower.includes(mk));
-};
+const isQuote = (m: QuoteMessage) => isQuoteMessage(m.message);
 
 const getQuoteType = (m: QuoteMessage): QuoteType => {
   const lower = m.message.toLowerCase();
@@ -105,6 +96,8 @@ const AdminQuotes = () => {
   const [typeFilter, setTypeFilter] = useState<"all" | QuoteType>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | RequestStatus>("all");
   const [search, setSearch] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+  const { isAdmin } = useAuth();
   const { toast } = useToast();
 
   const fetchQuotes = useCallback(async () => {
@@ -247,12 +240,22 @@ const AdminQuotes = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-heading font-bold">Panel de Solicitudes</h2>
-        <p className="text-muted-foreground">
-          Cotizaciones de maquinaria, vehículos y servicios recibidas desde el sitio.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-heading font-bold">Panel de Solicitudes</h2>
+          <p className="text-muted-foreground">
+            Cotizaciones de maquinaria, vehículos y servicios recibidas desde el sitio o registradas por el equipo.
+          </p>
+        </div>
+        {isAdmin && (
+          <Button onClick={() => setIsCreating(true)} className="shrink-0">
+            <Plus className="mr-2 h-4 w-4" />
+            Nueva cotización
+          </Button>
+        )}
       </div>
+
+      <AdminQuoteForm open={isCreating} onOpenChange={setIsCreating} onCreated={fetchQuotes} />
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
