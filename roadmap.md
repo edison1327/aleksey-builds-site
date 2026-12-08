@@ -11,7 +11,7 @@
 - [x] Isotipo de la pantalla de carga: se usa el icono del sitio cargado en el panel.
 - [x] Enlace de WhatsApp comprobado con +51 968 140 319 (el envío real lo hace el usuario).
 - [x] Escaneo de seguridad profundo revisado.
-- [ ] Publicar (rechazado dos veces por el usuario; lo volvió a pedir el 7 dic).
+- [x] Publicado el 7 dic con la página de contacto, el chat con sesión y el portal de clientes.
 - [x] Avisos del escaneo profundo corregidos; queda a decisión del usuario el del asistente público del sitio.
 - [x] Página /contacto (el menú apuntaba ahí y daba 404).
 - [x] Correo al cliente al registrar una cotización desde el panel (estado y comentarios compartidos).
