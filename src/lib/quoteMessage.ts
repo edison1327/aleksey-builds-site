@@ -88,8 +88,46 @@ export const QUOTE_FORM_PATH = "/cotizar";
 
 export const quoteFormUrl = (siteUrl: string): string => `${siteUrl.trim().replace(/\/+$/, "")}${QUOTE_FORM_PATH}`;
 
-export const defaultQuoteInvite = (siteUrl: string): string =>
-  `Hola, te saluda el equipo de ALEKSEY. Para preparar tu cotización, completa este formulario desde tu teléfono:\n${quoteFormUrl(siteUrl)}`;
+export const QUOTE_INVITE_INTRO =
+  "Hola, te saluda el equipo de ALEKSEY. Para preparar tu cotización, completa este formulario desde tu teléfono:";
+
+/** Invitation text: the greeting followed by the link on its own line. */
+export const quoteInviteMessage = (intro: string, url: string): string => `${intro.trim()}\n${url}`;
+
+export const defaultQuoteInvite = (siteUrl: string): string => quoteInviteMessage(QUOTE_INVITE_INTRO, quoteFormUrl(siteUrl));
+
+/** Client data the team fills in beforehand; the quote form opens with it already written. */
+export interface QuotePrefill {
+  name?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  projectLocation?: string;
+  notes?: string;
+  equipmentType?: "maquinaria" | "vehiculo";
+  equipmentId?: string;
+}
+
+/** Link to the quote form carrying the given data; empty fields are left out, and the equipment needs its type. */
+export const prefilledQuoteFormUrl = (siteUrl: string, prefill: QuotePrefill): string => {
+  const params = new URLSearchParams();
+  const add = (key: string, value?: string) => {
+    const clean = value?.trim();
+    if (clean) params.set(key, clean);
+  };
+  if (prefill.equipmentType && prefill.equipmentId?.trim()) {
+    params.set("tipo", prefill.equipmentType);
+    params.set("id", prefill.equipmentId.trim());
+  }
+  add("nombre", prefill.name);
+  add("email", prefill.email);
+  add("telefono", prefill.phone);
+  add("empresa", prefill.company);
+  add("ubicacion", prefill.projectLocation);
+  add("mensaje", prefill.notes);
+  const query = params.toString();
+  return query ? `${quoteFormUrl(siteUrl)}?${query}` : quoteFormUrl(siteUrl);
+};
 
 /** Digits WhatsApp expects; a 9-digit Peruvian mobile gets the country code. Empty when no usable number. */
 export const whatsappDigits = (phone: string): string => {

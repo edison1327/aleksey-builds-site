@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, FileText, Calculator, MessageSquare, LogOut, Plus, Clock, Check, Eye, Download, RotateCw } from "lucide-react";
+import { Loader2, FileText, Calculator, MessageSquare, LogOut, Plus, Download, RotateCw } from "lucide-react";
 import Footer from "@/components/Footer";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -15,6 +15,9 @@ import { downloadQuotePdf } from "@/lib/quotePdf";
 import MessageThread from "@/components/MessageThread";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ClientRequestTracking from "@/components/portal/ClientRequestTracking";
+import { isQuoteMessage } from "@/lib/quoteMessage";
+import { requestStatusLabel } from "@/lib/requestStatus";
 import ClientBookings from "@/components/portal/ClientBookings";
 import ClientDocuments from "@/components/portal/ClientDocuments";
 import LeaveReviewForm from "@/components/portal/LeaveReviewForm";
@@ -29,18 +32,19 @@ interface MyMessage {
   created_at: string;
 }
 
-const isQuote = (m: MyMessage) => m.message.toLowerCase().includes("[cotizaci");
+const isQuote = (m: MyMessage) => isQuoteMessage(m.message);
 
-const statusBadge = (status: string) => {
-  switch (status) {
-    case "pending": return <Badge className="bg-amber-500"><Clock className="h-3 w-3 mr-1" />Pendiente</Badge>;
-    case "read": return <Badge variant="secondary"><Eye className="h-3 w-3 mr-1" />En revisión</Badge>;
-    case "responded": return <Badge className="bg-green-600"><Check className="h-3 w-3 mr-1" />Respondida</Badge>;
-    case "in_progress": return <Badge>En proceso</Badge>;
-    case "closed": return <Badge variant="outline">Cerrada</Badge>;
-    default: return <Badge variant="outline">{status}</Badge>;
-  }
+const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline"> = {
+  pending: "default",
+  read: "secondary",
+  in_progress: "default",
+  responded: "secondary",
+  closed: "outline",
 };
+
+const statusBadge = (status: string) => (
+  <Badge variant={STATUS_VARIANT[status] ?? "outline"}>{requestStatusLabel(status)}</Badge>
+);
 
 const MyQuotesPage = () => {
   const { user, isLoading: authLoading, signOut } = useAuth();
@@ -84,6 +88,7 @@ const MyQuotesPage = () => {
         .from("contact_messages")
         .select("id, name, email, phone, message, status, created_at, user_id")
         .or(`user_id.eq.${user.id},email.eq.${user.email}`)
+        .is("deleted_at", null)
         .order("created_at", { ascending: false });
       if (!error && data) {
         setMessages(data as MyMessage[]);
@@ -124,7 +129,7 @@ const MyQuotesPage = () => {
         title: isQuote(m) ? "Solicitud de Cotización" : "Mensaje de Contacto",
         customer: { name: m.name, email: m.email, phone: m.phone || undefined },
         details: [
-          { label: "Estado", value: m.status },
+          { label: "Estado", value: requestStatusLabel(m.status) },
           { label: "Fecha", value: format(new Date(m.created_at), "PPp", { locale: es }) },
         ],
         message: m.message,
@@ -218,7 +223,7 @@ const MyQuotesPage = () => {
                           <pre className="text-sm whitespace-pre-wrap font-sans line-clamp-6 text-muted-foreground">{m.message}</pre>
                           <div className="flex gap-2 flex-wrap">
                             <Button size="sm" variant={unread[m.id] ? "default" : "outline"} onClick={() => openChat(m)} className="relative">
-                              <MessageSquare className="h-3.5 w-3.5 mr-1" /> Chat
+                              <MessageSquare className="h-3.5 w-3.5 mr-1" /> Seguimiento y chat
                               {unread[m.id] ? (
                                 <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
                                   {unread[m.id]}
@@ -258,10 +263,13 @@ const MyQuotesPage = () => {
       </section>
 
       <Dialog open={!!openThread} onOpenChange={(v) => !v && setOpenThread(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Conversación · {openThread && format(new Date(openThread.created_at), "PP", { locale: es })}</DialogTitle>
+            <DialogTitle>Solicitud del {openThread && format(new Date(openThread.created_at), "PP", { locale: es })}</DialogTitle>
           </DialogHeader>
+          {openThread && (
+            <ClientRequestTracking messageId={openThread.id} status={openThread.status} createdAt={openThread.created_at} />
+          )}
           {openThread && user && (
             <MessageThread
               messageId={openThread.id}

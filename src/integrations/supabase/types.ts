@@ -623,6 +623,7 @@ export type Database = {
           kind: string
           message_id: string
           to_status: string | null
+          visible_to_client: boolean
         }
         ComputedFields: never
         Insert: {
@@ -635,6 +636,7 @@ export type Database = {
           kind: string
           message_id: string
           to_status?: string | null
+          visible_to_client?: boolean
         }
         Update: {
           author_id?: string | null
@@ -646,6 +648,7 @@ export type Database = {
           kind?: string
           message_id?: string
           to_status?: string | null
+          visible_to_client?: boolean
         }
         Relationships: [
           {
@@ -6115,6 +6118,17 @@ export type Database = {
           net: number
           paid: number
           purchase_cost: number
+        }[]
+      }
+      get_my_request_tracking: {
+        Args: { _message_id: string }
+        Returns: {
+          body: string
+          created_at: string
+          from_status: string
+          id: string
+          kind: string
+          to_status: string
         }[]
       }
       get_pending_supplier_evaluations: {

@@ -3,3 +3,12 @@
 - [x] Textos, orden y visibilidad de las secciones del inicio editables (módulo "Secciones de inicio").
 - [x] Ocultar secciones sin elementos activos en lugar de mostrar ejemplos (confirmado por el usuario).
 - [ ] Pendiente del usuario: activar la maquinaria y cargar fotos de vehículos y proyectos desde el panel.
+
+# Portal de clientes y cotizaciones (dic 2026)
+
+- [x] Formulario de cotización prellenado desde el panel (enlace, copiar, WhatsApp).
+- [x] Seguimiento visible para el cliente en "Mis solicitudes" (estados y comentarios compartidos).
+- [x] Isotipo de la pantalla de carga: se usa el icono del sitio cargado en el panel.
+- [x] Enlace de WhatsApp comprobado con +51 968 140 319 (el envío real lo hace el usuario).
+- [ ] Revisar el escaneo de seguridad profundo cuando termine y corregir hallazgos.
+- [ ] Publicar cuando termine el escaneo profundo.

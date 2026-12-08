@@ -6,6 +6,7 @@ import { ArrowRight, Inbox, Loader2, MessageSquareText, RefreshCw, Trash2 } from
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -18,6 +19,7 @@ interface TrackingEvent {
   from_status: string | null;
   to_status: string | null;
   body: string | null;
+  visible_to_client: boolean;
   author_name: string | null;
   created_at: string;
 }
@@ -35,6 +37,7 @@ const when = (value: string) => format(new Date(value), "dd MMM yyyy, HH:mm", { 
 /** Status, history and internal comments of one contact request or quote. */
 const RequestTracking = ({ messageId, status, createdAt, onStatusChange }: RequestTrackingProps) => {
   const [comment, setComment] = useState("");
+  const [shareWithClient, setShareWithClient] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
   const { isAdmin } = useAuth();
@@ -47,7 +50,7 @@ const RequestTracking = ({ messageId, status, createdAt, onStatusChange }: Reque
     queryFn: async () => {
       const { data, error } = await supabase
         .from("contact_message_events")
-        .select("id, kind, from_status, to_status, body, author_name, created_at")
+        .select("id, kind, from_status, to_status, body, visible_to_client, author_name, created_at")
         .eq("message_id", messageId)
         .order("created_at", { ascending: true });
       if (error) throw error;
@@ -74,13 +77,14 @@ const RequestTracking = ({ messageId, status, createdAt, onStatusChange }: Reque
     const body = comment.trim();
     if (!body) return;
     setIsSaving(true);
-    const { error } = await supabase.from("contact_message_events").insert({ message_id: messageId, kind: "comment", body });
+    const { error } = await supabase.from("contact_message_events").insert({ message_id: messageId, kind: "comment", body, visible_to_client: shareWithClient });
     setIsSaving(false);
     if (error) {
       toast({ title: "No se pudo guardar el comentario", description: error.message, variant: "destructive" });
       return;
     }
     setComment("");
+    setShareWithClient(false);
     reload();
   };
 
@@ -99,7 +103,7 @@ const RequestTracking = ({ messageId, status, createdAt, onStatusChange }: Reque
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="font-heading font-semibold">Seguimiento</h3>
-          <p className="text-xs text-muted-foreground">Uso interno: el cliente no ve los comentarios.</p>
+          <p className="text-xs text-muted-foreground">El cliente ve los cambios de estado y solo los comentarios que marques como visibles.</p>
         </div>
         <div className="w-full sm:w-52 space-y-1">
           <Label htmlFor={`status-${messageId}`} className="text-xs text-muted-foreground">Estado</Label>
@@ -137,7 +141,10 @@ const RequestTracking = ({ messageId, status, createdAt, onStatusChange }: Reque
               <div className="flex-1 min-w-0">
                 <p className="whitespace-pre-wrap break-words rounded-md bg-muted/60 px-3 py-2">{event.body}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {event.author_name || "Sistema"} · {when(event.created_at)}
+                  {event.author_name || "Sistema"} · {when(event.created_at)} ·{" "}
+                  <span className={event.visible_to_client ? "font-medium text-primary" : undefined}>
+                    {event.visible_to_client ? "Visible para el cliente" : "Interno"}
+                  </span>
                 </p>
               </div>
               {isAdmin && (
@@ -174,6 +181,16 @@ const RequestTracking = ({ messageId, status, createdAt, onStatusChange }: Reque
             placeholder="Ej.: Llamé al cliente, enviaremos la propuesta el lunes."
             rows={2}
           />
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id={`share-${messageId}`}
+              checked={shareWithClient}
+              onCheckedChange={(value) => setShareWithClient(value === true)}
+            />
+            <Label htmlFor={`share-${messageId}`} className="text-sm font-normal">
+              Visible para el cliente en su portal
+            </Label>
+          </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">{comment.length}/{MAX_COMMENT}</span>
             <Button size="sm" onClick={addComment} disabled={isSaving || !comment.trim()}>

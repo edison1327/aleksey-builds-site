@@ -3,6 +3,7 @@ import {
   buildPanelQuoteMessage,
   defaultQuoteInvite,
   isQuoteMessage,
+  prefilledQuoteFormUrl,
   rentalDays,
   whatsappDigits,
   whatsappInviteLink,
@@ -40,5 +41,37 @@ describe("WhatsApp invitation to the quote form", () => {
   it("opens WhatsApp with the message, with or without a number", () => {
     expect(whatsappInviteLink("987654321", "Hola y adiós")).toBe("https://wa.me/51987654321?text=Hola%20y%20adi%C3%B3s");
     expect(whatsappInviteLink("", "Hola")).toBe("https://wa.me/?text=Hola");
+  });
+});
+
+describe("quote form prefilled by the team for a client", () => {
+  it("carries the data the team wrote and leaves empty fields out", () => {
+    const url = new URL(
+      prefilledQuoteFormUrl("https://aleksey.com.pe/", {
+        name: " Ana Pérez ",
+        email: "ana@obra.pe",
+        phone: "",
+        company: "Obra SAC",
+        projectLocation: "Huaraz",
+        notes: "Excavación de 2 semanas",
+        equipmentType: "maquinaria",
+        equipmentId: "abc-123",
+      }),
+    );
+    expect(url.origin + url.pathname).toBe("https://aleksey.com.pe/cotizar");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      tipo: "maquinaria",
+      id: "abc-123",
+      nombre: "Ana Pérez",
+      email: "ana@obra.pe",
+      empresa: "Obra SAC",
+      ubicacion: "Huaraz",
+      mensaje: "Excavación de 2 semanas",
+    });
+  });
+
+  it("is the plain form link when nothing was filled in, and ignores a type without equipment", () => {
+    expect(prefilledQuoteFormUrl("https://aleksey.com.pe", {})).toBe("https://aleksey.com.pe/cotizar");
+    expect(prefilledQuoteFormUrl("https://aleksey.com.pe", { equipmentType: "vehiculo" })).toBe("https://aleksey.com.pe/cotizar");
   });
 });

@@ -118,12 +118,16 @@ const QuotePage = () => {
     const qEmail = searchParams.get("email") || user?.email || "";
     const qPhone = searchParams.get("telefono") || meta.phone || "";
     const qCompany = searchParams.get("empresa") || meta.company || "";
+    const qLocation = (searchParams.get("ubicacion") || "").slice(0, 200);
+    const qMessage = (searchParams.get("mensaje") || "").slice(0, 1000);
     setFormData((prev) => ({
       ...prev,
       name: prev.name || qName,
       email: prev.email || qEmail,
       phone: prev.phone || qPhone,
       company: prev.company || qCompany,
+      projectLocation: prev.projectLocation || qLocation,
+      message: prev.message || qMessage,
     }));
   }, [user, searchParams]);
 

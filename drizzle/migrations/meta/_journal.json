@@ -36,6 +36,20 @@
       "when": 1796679137678,
       "tag": "0004_site_settings_preloader",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796693850629,
+      "tag": "0005_client_visible_request_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796694128948,
+      "tag": "0006_client_replies_by_email",
+      "breakpoints": true
     }
   ]
 }
