@@ -16,3 +16,4 @@
 - [x] Página /contacto (el menú apuntaba ahí y daba 404).
 - [x] Correo al cliente al registrar una cotización desde el panel (estado y comentarios compartidos).
 - [ ] Pendiente del usuario: verificar un dominio de envío; hoy los correos solo llegan al correo del dueño de la cuenta de Resend.
+- [ ] Remitente de correos: aleksey.com.pe registrado en Resend (8 dic), a la espera de que el usuario agregue los 4 registros en GoDaddy. Después: verificar en Resend y guardar el remitente (`RESEND_FROM`) para las funciones de correo; no guardarlo antes, o dejarían de llegar también los correos de prueba.
