@@ -24,7 +24,8 @@ export const useSiteFavicon = () => {
   const { data: siteSettings } = useSiteSettings();
   const source = siteSettings?.favicon_url;
   useEffect(() => {
-    if (!source) return;
+    // The page already links the icon this build shipped; crawlers must keep reading that same-origin file.
+    if (!source || source === import.meta.env.VITE_BUILT_FAVICON_SOURCE) return;
     // The published square icon, with a marker that changes with each upload so the tab refreshes at once.
     applyFavicon(`${faviconPublicUrl()}?v=${encodeURIComponent(source.split("/").pop() ?? "")}`);
   }, [source]);

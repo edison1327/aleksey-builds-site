@@ -251,7 +251,7 @@ const AdminSiteSettings = () => {
                     hint="Mejor el símbolo solo, sin texto, en formato cuadrado."
                   />
                   <p className="text-xs text-muted-foreground">
-                    Al guardar se convierte en un icono cuadrado para la pestaña del navegador y para Google. Google puede tardar varios días en mostrar el cambio.
+                    Al guardar se convierte en un icono cuadrado y la pestaña del navegador cambia enseguida. Para Google hace falta publicar el sitio de nuevo, y puede tardar varios días en mostrar el cambio.
                   </p>
                 </div>
 

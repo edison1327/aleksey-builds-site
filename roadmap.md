@@ -31,3 +31,5 @@
 - [x] Vista de empleados en /mi-trabajo (datos, horario, asistencia y permisos), con cuenta vinculada y horario asignado desde Empleados & Nómina.
 - [x] Precios por tipo de excavadora en el panel y total automático de cada cotización, visible en "Mis solicitudes".
 - [ ] Pendiente del usuario: cargar los precios reales, crear las cuentas de los empleados y activar una excavadora en Maquinaria (sin ella el formulario público no ofrece elegir el tipo; no se pudo probar ese paso).
+
+- [ ] Favicon: publicar el sitio para que aleksey.com.pe sirva el ícono desde su propio dominio (`/favicon.png`, `/favicon.ico`); espera la orden de publicar.
