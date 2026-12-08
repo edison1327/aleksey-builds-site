@@ -4,9 +4,11 @@ import AdminQuoteForm from "./AdminQuoteForm";
 import { isQuoteMessage } from "@/lib/quoteMessage";
 
 const insert = vi.fn();
+const invoke = vi.fn(() => Promise.resolve({ data: { success: true }, error: null }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    functions: { invoke: (...args: unknown[]) => invoke(...(args as [])) },
     from: (table: string) => ({
       select: () => ({ order: () => Promise.resolve({ data: [], error: null }) }),
       insert: (row: unknown) => {
@@ -45,5 +47,7 @@ describe("AdminQuoteForm", () => {
     expect(row.name).toBe("Ana Torres");
     expect(isQuoteMessage(row.message)).toBe(true);
     expect(row.message).toContain("Excavadora CAT 320");
+    // Registering a quote emails the client about it.
+    expect(invoke).toHaveBeenCalledWith("send-quote-status-email", { body: { messageId: "q1" } });
   });
 });

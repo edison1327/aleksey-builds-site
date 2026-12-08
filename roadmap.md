@@ -11,5 +11,8 @@
 - [x] Isotipo de la pantalla de carga: se usa el icono del sitio cargado en el panel.
 - [x] Enlace de WhatsApp comprobado con +51 968 140 319 (el envío real lo hace el usuario).
 - [x] Escaneo de seguridad profundo revisado.
-- [ ] Publicar cuando termine el escaneo profundo.
+- [ ] Publicar (rechazado dos veces por el usuario; lo volvió a pedir el 7 dic).
 - [x] Avisos del escaneo profundo corregidos; queda a decisión del usuario el del asistente público del sitio.
+- [x] Página /contacto (el menú apuntaba ahí y daba 404).
+- [x] Correo al cliente al registrar una cotización desde el panel (estado y comentarios compartidos).
+- [ ] Pendiente del usuario: verificar un dominio de envío; hoy los correos solo llegan al correo del dueño de la cuenta de Resend.

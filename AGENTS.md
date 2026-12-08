@@ -17,3 +17,4 @@
 - Private work-order files (photos, signatures) are saved as storage paths and shown with `SignedMediaImage` / `signedMediaUrl` (`src/lib/workOrderMedia.ts`); never store a signed link, since the link alone opens the file until it expires.
 - Every CSV export builds its cells with `csvCell` from `src/lib/exportCsv.ts`, which neutralises text that starts like a formula.
 - Do not log request payloads or contact data (names, emails, phones) in the browser console or in edge functions.
+- Emails to a request's client about its tracking are built by the `send-quote-status-email` function, which reads only comments marked `visible_to_client`; internal comments and staff emails must never leave the panel by email.

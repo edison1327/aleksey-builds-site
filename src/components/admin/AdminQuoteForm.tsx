@@ -123,7 +123,20 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
       if (error) throw error;
 
       if (data?.id) logAction("create", "contact_messages", data.id);
-      toast({ title: "Cotización registrada", description: "Ya aparece en la lista como Pendiente." });
+      // The quote is saved either way; the email to the client is a courtesy that may fail.
+      let emailed = false;
+      if (data?.id) {
+        const { error: mailError } = await supabase.functions.invoke("send-quote-status-email", {
+          body: { messageId: data.id },
+        });
+        emailed = !mailError;
+      }
+      toast({
+        title: "Cotización registrada",
+        description: emailed
+          ? "Ya aparece en la lista como Pendiente y se envió un correo al cliente."
+          : "Ya aparece en la lista como Pendiente. No se pudo enviar el correo al cliente.",
+      });
       setForm(EMPTY);
       setErrors({});
       onCreated();
