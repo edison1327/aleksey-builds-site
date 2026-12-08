@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Message {
   role: "user" | "assistant";
@@ -20,6 +23,7 @@ const QUICK_ACTIONS = [
 ];
 
 const ChatWidget = () => {
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -94,11 +98,16 @@ const ChatWidget = () => {
     let assistantContent = "";
 
     try {
+      // The assistant answers only signed-in accounts, so the request carries the visitor's session.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Inicia sesión para conversar con el asistente.");
       const response = await fetch(CHAT_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ messages: [...messages, userMessage] }),
       });
@@ -312,7 +321,7 @@ const ChatWidget = () => {
           </ScrollArea>
 
           {/* Quick Actions */}
-          {messages.length <= 2 && !isLoading && (
+          {user && messages.length <= 2 && !isLoading && (
             <div className="px-4 pb-2">
               <div className="flex flex-wrap gap-2">
                 {QUICK_ACTIONS.map((action, index) => (
@@ -330,29 +339,45 @@ const ChatWidget = () => {
 
           {/* Input */}
           <div className="p-4 border-t bg-background">
-            <div className="flex gap-2">
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Escribe tu mensaje..."
-                disabled={isLoading}
-                className="flex-1"
-              />
-              <Button
-                onClick={() => sendMessage()}
-                disabled={isLoading || !input.trim()}
-                size="icon"
-                className="shrink-0"
-                aria-label="Enviar mensaje"
-              >
-                {isLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
+            {user ? (
+              <div className="flex gap-2">
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Escribe tu mensaje..."
+                  disabled={isLoading}
+                  className="flex-1"
+                />
+                <Button
+                  onClick={() => sendMessage()}
+                  disabled={isLoading || !input.trim()}
+                  size="icon"
+                  className="shrink-0"
+                  aria-label="Enviar mensaje"
+                >
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Para conversar con el asistente, inicia sesión o crea tu cuenta gratis.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button asChild size="sm">
+                    <Link to="/portal/login" onClick={() => setIsOpen(false)}>Iniciar sesión</Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/cotizar" onClick={() => setIsOpen(false)}>Cotizar sin cuenta</Link>
+                  </Button>
+                </div>
+              </div>
+            )}
             <p className="text-[10px] text-muted-foreground text-center mt-2">
               Powered by AI • Aleksey
             </p>

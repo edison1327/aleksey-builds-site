@@ -6,12 +6,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function getClientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "unknown";
-}
-
 async function checkRateLimit(bucket: string, identifier: string, max: number, windowSec: number): Promise<boolean> {
   try {
     const url = Deno.env.get("SUPABASE_URL");
@@ -113,8 +107,17 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const ip = getClientIp(req);
-    const allowed = await checkRateLimit("chat-assistant", ip, 30, 60);
+    // Each answer is paid for, so only a signed-in account may ask; the limit follows the account, not the address.
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return jsonResponse({ error: "Inicia sesión para conversar con el asistente." }, 401);
+    const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData.user) {
+      return jsonResponse({ error: "Inicia sesión para conversar con el asistente." }, 401);
+    }
+    const allowed = await checkRateLimit("chat-assistant", userData.user.id, 30, 60);
     if (!allowed) {
       return jsonResponse(
         { error: "Demasiadas solicitudes. Espera un minuto antes de continuar." },
