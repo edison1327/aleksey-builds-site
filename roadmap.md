@@ -3,8 +3,10 @@
 # Publicación y búsqueda (9 dic 2026)
 
 - [x] Optimizar título, descripción y metas para alquiler de excavadoras y maquinaria en Perú, con ubicación San Marcos, Huari, Áncash.
-- [ ] Comprobar los metadatos en el navegador y solicitar la publicación.
-- [ ] Resend: comprobar el dominio y sus registros; la publicación no añade registros en GoDaddy.
+- [x] Comprobar los metadatos iniciales y renderizados en inicio y maquinaria; sin duplicados.
+- [ ] Solicitar la publicación de los cambios.
+- [x] Revisar Resend: dominio y cuatro registros pasaron de fallidos a pendientes tras solicitar otra comprobación; aún no están verificados.
+- [ ] Pendiente del usuario: añadir o corregir los cuatro registros de Resend en GoDaddy; sin dominio verificado no configurar RESEND_FROM ni probar el envío a un cliente.
 
 - [x] Textos, orden y visibilidad de las secciones del inicio editables (módulo "Secciones de inicio").
 - [x] Ocultar secciones sin elementos activos en lugar de mostrar ejemplos (confirmado por el usuario).
