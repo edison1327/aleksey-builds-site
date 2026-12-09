@@ -4,7 +4,7 @@
 
 - [x] Optimizar título, descripción y metas para alquiler de excavadoras y maquinaria en Perú, con ubicación San Marcos, Huari, Áncash.
 - [x] Comprobar los metadatos iniciales y renderizados en inicio y maquinaria; sin duplicados.
-- [ ] Solicitar la publicación de los cambios.
+- [x] Publicación solicitada para aleksey.com.pe (9 dic); la finalización del despliegue no se confirmó.
 - [x] Revisar Resend: dominio y cuatro registros pasaron de fallidos a pendientes tras solicitar otra comprobación; aún no están verificados.
 - [ ] Pendiente del usuario: añadir o corregir los cuatro registros de Resend en GoDaddy; sin dominio verificado no configurar RESEND_FROM ni probar el envío a un cliente.
 
@@ -40,5 +40,6 @@
 - [x] Precios por tipo de excavadora en el panel y total automático de cada cotización, visible en "Mis solicitudes".
 - [ ] Pendiente del usuario: cargar los precios reales, crear las cuentas de los empleados y activar una excavadora en Maquinaria (sin ella el formulario público no ofrece elegir el tipo; no se pudo probar ese paso).
 
-- [ ] Favicon: publicar el sitio para que aleksey.com.pe sirva el ícono desde su propio dominio (`/favicon.png`, `/favicon.ico`); espera la orden de publicar.
-- [ ] Integraciones de agentes (MCP): publicar el sitio para activar el servidor; luego probar la conexión completa desde un asistente (aprobar y cancelar).
+- [x] Favicon: publicación solicitada el 9 dic para servir el ícono desde el propio dominio.
+- [x] Integraciones de agentes (MCP): publicación solicitada el 9 dic.
+- [ ] Pendiente del usuario: probar la conexión MCP completa desde un asistente externo (aprobar y cancelar).
