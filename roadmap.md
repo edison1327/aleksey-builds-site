@@ -1,5 +1,11 @@
 # Inicio gestionado desde el panel
 
+# Publicación y búsqueda (9 dic 2026)
+
+- [x] Optimizar título, descripción y metas para alquiler de excavadoras y maquinaria en Perú, con ubicación San Marcos, Huari, Áncash.
+- [ ] Comprobar los metadatos en el navegador y solicitar la publicación.
+- [ ] Resend: comprobar el dominio y sus registros; la publicación no añade registros en GoDaddy.
+
 - [x] Textos, orden y visibilidad de las secciones del inicio editables (módulo "Secciones de inicio").
 - [x] Ocultar secciones sin elementos activos en lugar de mostrar ejemplos (confirmado por el usuario).
 - [ ] Pendiente del usuario: activar la maquinaria y cargar fotos de vehículos y proyectos desde el panel.

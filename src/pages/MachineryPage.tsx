@@ -106,8 +106,8 @@ const MachineryPage = () => {
   return (
     <div className="min-h-dvh">
       <SEO
-        title="Alquiler de Maquinaria Pesada — ALEKSEY"
-        description="Excavadoras, cargadores, retroexcavadoras y más. Flota profesional de maquinaria pesada para alquiler en Perú con operador y mantenimiento al día."
+        title="Alquiler de excavadoras y maquinaria en Áncash | ALEKSEY"
+        description="Consulta la maquinaria pesada de ALEKSEY y solicita una cotización de alquiler. Estamos en San Marcos, Huari, Áncash, Perú. Disponibilidad según catálogo."
         path="/maquinaria"
       />
       {/* Hero */}

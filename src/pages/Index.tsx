@@ -31,8 +31,8 @@ const Index = () => {
     <div className="min-h-dvh">
       <SkipToContent />
       <SEO
-        title="ALEKSEY | Ingeniería y Construcción en Perú"
-        description="Empresa líder en construcción e ingeniería en Perú. Proyectos residenciales, comerciales e infraestructura vial. Alquiler de maquinaria pesada y vehículos."
+        title="ALEKSEY | Alquiler de excavadoras y maquinaria en Perú"
+        description="Alquiler de excavadoras y maquinaria pesada en Perú. ALEKSEY, en San Marcos, Huari, Áncash. Consulta el catálogo y solicita una cotización para tu proyecto."
         path="/"
       />
       <main id="main-content">

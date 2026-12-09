@@ -40,7 +40,7 @@ const SEO = ({
     locale ||
     (typeof document !== "undefined" ? document.documentElement.lang : "es") ||
     "es";
-  const ogLocale = lang === "en" ? "en_US" : "es_ES";
+  const ogLocale = lang === "en" ? "en_US" : "es_PE";
 
   return (
     <Helmet>
@@ -63,7 +63,7 @@ const SEO = ({
       <meta property="og:locale" content={ogLocale} />
       <meta
         property="og:locale:alternate"
-        content={ogLocale === "es_ES" ? "en_US" : "es_ES"}
+        content={ogLocale === "es_PE" ? "en_US" : "es_PE"}
       />
 
       <meta name="twitter:card" content="summary_large_image" />

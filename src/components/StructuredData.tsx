@@ -16,7 +16,7 @@ const StructuredData = () => {
   const name = "Aleksey";
   const description =
     settings?.footer_description ||
-    "Servicios de ingeniería, construcción, alquiler de maquinaria y vehículos industriales.";
+    "Alquiler de excavadoras y maquinaria pesada en Perú. ALEKSEY, en San Marcos, Huari, Áncash.";
 
   const sameAs = (socials ?? [])
     .map((s: any) => s.url)
@@ -38,7 +38,8 @@ const StructuredData = () => {
           address: {
             "@type": "PostalAddress",
             streetAddress: contact.address,
-            ...(contact.city ? { addressLocality: contact.city } : {}),
+            addressLocality: "San Marcos, Huari",
+            addressRegion: "Áncash",
             ...(contact.country ? { addressCountry: contact.country } : { addressCountry: "PE" }),
           },
         }

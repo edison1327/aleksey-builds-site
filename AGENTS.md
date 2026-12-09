@@ -1,5 +1,7 @@
 # Project rules
 
+- Keep the crawler-facing metadata in `index.html` aligned with home SEO and the business schema; location claims must match confirmed business details, and omit unverified coordinates, ratings or service coverage to avoid contradictory search signals.
+
 - Decode rejected user-management function responses in `src/lib/userManagementError.ts` before displaying an error, including errors from a user setting their own password; this keeps the actual rejection visible and password warnings consistent across create, edit, and delete.
 - Show toasts through `@/hooks/use-toast` or `toast` from `@/components/ui/sonner`, never `sonner` directly; both pass text through `src/lib/localizeMessage.ts`, so raw English backend messages reach users in Spanish.
 - Home page section texts, order and visibility come from `home_sections` through `src/hooks/useHomeSections.ts`; never hardcode a home heading or button, so the panel stays the single place to edit them.
