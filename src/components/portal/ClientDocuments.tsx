@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Upload, FileText, Download, Trash2, FileArchive } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { downloadPrivateFile } from "@/lib/privateFiles";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -91,14 +92,8 @@ const ClientDocuments = ({ userId }: Props) => {
   };
 
   const handleDownload = async (doc: Doc) => {
-    const { data, error } = await supabase.storage
-      .from("client-documents")
-      .createSignedUrl(doc.file_path, 60);
-    if (error || !data) {
-      toast({ title: "Error", description: error?.message || "No disponible", variant: "destructive" });
-      return;
-    }
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    const failure = await downloadPrivateFile("client-documents", doc.file_path, doc.file_name);
+    if (failure) toast({ title: "Error", description: failure, variant: "destructive" });
   };
 
   const handleDelete = async (doc: Doc) => {

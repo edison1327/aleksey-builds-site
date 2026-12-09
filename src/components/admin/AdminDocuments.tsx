@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FolderLock, Upload, Download, Trash2, History, AlertTriangle, Search, Loader2, FileText, Eye } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
+import { downloadPrivateFile } from "@/lib/privateFiles";
 
 type Doc = {
   id: string;
@@ -218,9 +219,8 @@ export default function AdminDocuments() {
   };
 
   const downloadDoc = async (d: Doc) => {
-    const { data, error } = await supabase.storage.from("documents").createSignedUrl(d.storage_path, 60);
-    if (error) return toast.error(error.message);
-    window.open(data.signedUrl, "_blank");
+    const failure = await downloadPrivateFile("documents", d.storage_path, d.file_name);
+    if (failure) toast.error(failure);
   };
 
   const deleteDoc = async (d: Doc) => {

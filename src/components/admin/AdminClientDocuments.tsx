@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { downloadPrivateFile } from "@/lib/privateFiles";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import {
@@ -163,14 +164,8 @@ export default function AdminClientDocuments() {
   };
 
   const handleDownload = async (doc: ClientDoc) => {
-    const { data, error } = await supabase.storage
-      .from("client-documents")
-      .createSignedUrl(doc.file_path, 60);
-    if (error || !data) {
-      toast({ title: "Error", description: error?.message, variant: "destructive" });
-      return;
-    }
-    window.open(data.signedUrl, "_blank");
+    const failure = await downloadPrivateFile("client-documents", doc.file_path, doc.file_name);
+    if (failure) toast({ title: "Error", description: failure, variant: "destructive" });
   };
 
   const handleDelete = async (doc: ClientDoc) => {
