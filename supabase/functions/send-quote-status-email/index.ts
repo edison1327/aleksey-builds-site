@@ -2,7 +2,7 @@
 // Called from the panel when a quote is registered; only administrators may call it.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { z } from 'npm:zod@3.23.8';
+import { z } from 'npm:zod@4.6.6';
 import { isAdminRequest } from '../_shared/require-admin.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');

@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { z } from "https://esm.sh/zod@4.6.6";
 import { buildModelMessages } from "../_shared/chat-history.ts";
 
 const corsHeaders = {
