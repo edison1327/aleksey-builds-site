@@ -132,7 +132,7 @@ const AdminQuoteForm = ({ open, onOpenChange, onCreated }: AdminQuoteFormProps) 
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const next: Record<string, string> = {};
-      parsed.error.errors.forEach((err) => {
+      parsed.error.issues.forEach((err) => {
         const key = String(err.path[0]);
         if (!next[key]) next[key] = err.message;
       });

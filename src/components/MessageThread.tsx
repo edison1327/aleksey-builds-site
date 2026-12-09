@@ -71,7 +71,7 @@ const MessageThread = ({ messageId, currentUserId, currentUserName, asRole }: Pr
   const send = async () => {
     const parsed = replySchema.safeParse(body);
     if (!parsed.success) {
-      toast({ title: "Error", description: parsed.error.errors[0].message, variant: "destructive" });
+      toast({ title: "Error", description: parsed.error.issues[0].message, variant: "destructive" });
       return;
     }
     setSending(true);

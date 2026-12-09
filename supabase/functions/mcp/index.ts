@@ -7,7 +7,7 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.6.2";
 
 // src/lib/mcp/tools/list-my-requests.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@3.6.2";
-import { z } from "npm:zod@^3.25.76";
+import { z } from "npm:zod@4.6.6";
 
 // src/lib/requestStatus.ts
 var REQUEST_STATUSES = [
@@ -128,7 +128,7 @@ var list_my_requests_default = defineTool({
 
 // src/lib/mcp/tools/get-request-tracking.ts
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.6.2";
-import { z as z2 } from "npm:zod@^3.25.76";
+import { z as z2 } from "npm:zod@4.6.6";
 var get_request_tracking_default = defineTool2({
   name: "get_request_tracking",
   title: "Seguimiento de una solicitud",
@@ -154,7 +154,7 @@ var get_request_tracking_default = defineTool2({
 
 // src/lib/mcp/tools/list-equipment.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.6.2";
-import { z as z3 } from "npm:zod@^3.25.76";
+import { z as z3 } from "npm:zod@4.6.6";
 var list_equipment_default = defineTool3({
   name: "list_equipment",
   title: "Maquinaria y veh\xEDculos",

@@ -100,7 +100,7 @@ const QuotePage = () => {
     setErrors(prev => {
       const newErrors = { ...prev };
       if (!result.success) {
-        newErrors[field] = result.error.errors[0]?.message || "Campo inválido";
+        newErrors[field] = result.error.issues[0]?.message || "Campo inválido";
       } else {
         delete newErrors[field];
       }
@@ -222,7 +222,7 @@ const QuotePage = () => {
     const result = quoteSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         if (err.path[0]) {
           fieldErrors[err.path[0] as string] = err.message;
         }
