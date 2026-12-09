@@ -74,7 +74,7 @@ export function IncidentReporter({ workOrderId, userId }: { workOrderId: string;
         const { error: upErr } = await supabase.storage
           .from("work-order-media")
           .upload(path, blob, { contentType: "image/jpeg", upsert: false });
-        // The storage path is saved, never a link: links are signed for a few minutes when shown.
+        // The storage path is saved, never a link: the file is read with the session when shown.
         if (!upErr) photo_url = path;
       }
 
