@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { buildModelMessages } from "../_shared/chat-history.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -140,9 +141,9 @@ Deno.serve(async (req) => {
         400
       );
     }
-    // Only the server writes system instructions; a caller-supplied one is dropped.
-    const messages = parsed.data.messages.filter((m) => m.role !== "system");
-    if (messages.length === 0) return jsonResponse({ error: "Mensajes inválidos" }, 400);
+    // The caller's roles are never forwarded: earlier turns go as quoted context, only the server speaks as system.
+    const messages = buildModelMessages(SYSTEM_PROMPT, parsed.data.messages);
+    if (!messages) return jsonResponse({ error: "Mensajes inválidos" }, 400);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
@@ -150,7 +151,6 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Servicio no configurado. Contacta al administrador." }, 500);
     }
 
-    console.log("Processing chat request with", messages.length, "messages");
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -160,10 +160,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...messages,
-        ],
+        messages,
         stream: true,
       }),
     });

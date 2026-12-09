@@ -46,6 +46,7 @@ type Inspection = {
 };
 
 const statusMeta: Record<string, { label: string; variant: any; icon: any }> = {
+  pending: { label: "Incompleta", variant: "outline", icon: AlertTriangle },
   approved: { label: "Aprobada", variant: "default", icon: CheckCircle2 },
   with_observations: { label: "Con observaciones", variant: "secondary", icon: AlertTriangle },
   rejected: { label: "Rechazada", variant: "destructive", icon: AlertTriangle },
@@ -109,7 +110,7 @@ function InspectionsList() {
         <CardContent className="p-0">
           <div className="divide-y divide-border">
             {rows.map((r) => {
-              const m = statusMeta[r.status] || statusMeta.approved;
+              const m = statusMeta[r.status] || statusMeta.pending;
               const Icon = m.icon;
               return (
                 <button
@@ -146,7 +147,7 @@ function InspectionsList() {
               <div className="grid grid-cols-2 gap-2">
                 <div><span className="text-muted-foreground">Operador:</span> {detail.operator_name || "—"}</div>
                 <div><span className="text-muted-foreground">Momento:</span> {detail.moment}</div>
-                <div><span className="text-muted-foreground">Estado:</span> {statusMeta[detail.status].label}</div>
+                <div><span className="text-muted-foreground">Estado:</span> {(statusMeta[detail.status] || statusMeta.pending).label}</div>
                 <div><span className="text-muted-foreground">Fecha:</span> {format(new Date(detail.created_at), "dd/MM/yyyy HH:mm")}</div>
               </div>
               {detail.notes && <p className="p-2 rounded bg-muted text-xs">{detail.notes}</p>}
@@ -353,8 +354,6 @@ function NewInspection({ onDone }: { onDone: () => void }) {
     setSaving(true);
     try {
       const { data: user } = await supabase.auth.getUser();
-      const status = compute();
-
       let sigUrl: string | null = null;
       if (signature) {
         // upload png
@@ -376,7 +375,6 @@ function NewInspection({ onDone }: { onDone: () => void }) {
         gps_lat: gps?.lat, gps_lng: gps?.lng,
         signature_url: sigUrl,
         notes,
-        status,
       } as any).select().single();
       if (error) throw error;
 
@@ -392,9 +390,15 @@ function NewInspection({ onDone }: { onDone: () => void }) {
           observation: a.observation || null,
         };
       });
-      if (rows.length) await supabase.from("inspection_responses").insert(rows as any);
+      if (rows.length) {
+        const { error: respErr } = await supabase.from("inspection_responses").insert(rows as any);
+        if (respErr) throw respErr;
+      }
 
-      toast.success(`Inspección guardada: ${statusMeta[status].label}`);
+      // The result is decided by the database from the saved answers, not by this form.
+      const { data: saved } = await supabase
+        .from("equipment_inspections").select("status").eq("id", insp!.id).maybeSingle();
+      toast.success(`Inspección guardada: ${(statusMeta[saved?.status ?? "pending"] || statusMeta.pending).label}`);
       onDone();
     } catch (e: any) {
       toast.error(e.message || "Error al guardar");

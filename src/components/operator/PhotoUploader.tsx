@@ -1,4 +1,4 @@
-import { MEDIA_LINK_SECONDS } from "@/lib/workOrderMedia";
+import PrivateMediaImage from "@/components/operator/PrivateMediaImage";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,6 @@ type Photo = {
   caption: string | null;
   created_at: string;
   uploaded_by: string | null;
-  _url?: string;
 };
 
 type Props = {
@@ -38,15 +37,7 @@ export function PhotoUploader({ workOrderId, userId, kind, label }: Props) {
       .eq("work_order_id", workOrderId)
       .eq("kind", kind)
       .order("created_at", { ascending: false });
-    const rows = (data as Photo[]) || [];
-    // Get signed URLs
-    for (const p of rows) {
-      const { data: signed } = await supabase.storage
-        .from("work-order-media")
-        .createSignedUrl(p.storage_path, MEDIA_LINK_SECONDS);
-      p._url = signed?.signedUrl;
-    }
-    setPhotos(rows);
+    setPhotos((data as Photo[]) || []);
   };
 
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [workOrderId, kind]);
@@ -133,7 +124,7 @@ export function PhotoUploader({ workOrderId, userId, kind, label }: Props) {
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p) => (
             <div key={p.id} className="relative group">
-              {p._url && <img src={p._url} alt={p.caption || ""} className="w-full h-20 object-cover rounded-md border border-border" loading="lazy" />}
+              <PrivateMediaImage value={p.storage_path} alt={p.caption || ""} className="w-full h-20 object-cover rounded-md border border-border" />
               {p.uploaded_by === userId && (
                 <button
                   onClick={() => remove(p)}

@@ -1,0 +1,1 @@
+DROP TRIGGER IF EXISTS trg_inspection_incident ON public.equipment_inspections;

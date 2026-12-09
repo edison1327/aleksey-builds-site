@@ -1,4 +1,4 @@
-import SignedMediaImage from "@/components/operator/SignedMediaImage";
+import PrivateMediaImage from "@/components/operator/PrivateMediaImage";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -158,7 +158,7 @@ export function IncidentReporter({ workOrderId, userId }: { workOrderId: string;
               </div>
               {i.category && <p className="text-xs text-muted-foreground mt-1">{i.category}</p>}
               {i.description && <p className="text-xs mt-1 whitespace-pre-wrap">{i.description}</p>}
-              <SignedMediaImage value={i.photo_url} className="mt-2 max-h-32 rounded border border-border" alt="" />
+              <PrivateMediaImage value={i.photo_url} className="mt-2 max-h-32 rounded border border-border" alt="" />
               <p className="text-[10px] text-muted-foreground mt-1">{format(new Date(i.created_at), "dd MMM HH:mm", { locale: es })}</p>
             </div>
           ))}

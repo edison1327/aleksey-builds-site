@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { buildModelMessages } from "../_shared/chat-history.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -102,6 +103,10 @@ Reglas:
 - Formatea montos como S/ 0,000.
 - Máximo 4 párrafos cortos, usa listas cuando ayude.`;
 
+    // The caller's roles are never forwarded: earlier turns go as quoted context, only the server speaks as system.
+    const modelMessages = buildModelMessages(system, parsed.data.messages);
+    if (!modelMessages) return json({ error: "Solicitud inválida" }, 400);
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -110,8 +115,7 @@ Reglas:
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        // Only the server writes system instructions; a caller-supplied one is dropped.
-        messages: [{ role: "system", content: system }, ...parsed.data.messages.filter((m) => m.role !== "system")],
+        messages: modelMessages,
         stream: true,
       }),
     });

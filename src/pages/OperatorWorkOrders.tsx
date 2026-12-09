@@ -1,5 +1,5 @@
-import SignedMediaImage from "@/components/operator/SignedMediaImage";
-import { signedMediaUrl } from "@/lib/workOrderMedia";
+import PrivateMediaImage from "@/components/operator/PrivateMediaImage";
+import { mediaDataUrl } from "@/lib/workOrderMedia";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -219,7 +219,7 @@ export default function OperatorWorkOrders() {
           name: m.stock_items?.name || "—", quantity: Number(m.quantity),
           unit: m.stock_items?.unit || null, status: m.status, notes: m.notes,
         })),
-        client_signature_url: await signedMediaUrl(wo.client_signature_url),
+        client_signature_url: await mediaDataUrl(wo.client_signature_url),
         client_signature_name: wo.client_signature_name,
         client_signature_at: wo.client_signature_at,
       });
@@ -384,7 +384,7 @@ export default function OperatorWorkOrders() {
                     <p className="text-xs font-semibold uppercase text-muted-foreground mb-2">Firma del cliente</p>
                     {wo.client_signature_url ? (
                       <div className="rounded-md border border-border p-3 bg-muted/30">
-                        <SignedMediaImage value={wo.client_signature_url} alt="Firma" className="max-h-24" />
+                        <PrivateMediaImage value={wo.client_signature_url} alt="Firma" className="max-h-24" />
                         <p className="text-xs mt-1">Firmado por <strong>{wo.client_signature_name}</strong></p>
                       </div>
                     ) : (

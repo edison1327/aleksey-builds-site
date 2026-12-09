@@ -6027,6 +6027,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      can_join_channel: {
+        Args: { _channel_id: string; _user_id: string }
+        Returns: boolean
+      }
       check_equipment_availability: {
         Args: {
           _end_date: string
@@ -6508,6 +6512,10 @@ export type Database = {
           _token: string
         }
         Returns: string
+      }
+      recalc_inspection_status: {
+        Args: { _inspection_id: string }
+        Returns: undefined
       }
       sign_contract_with_token: {
         Args: {
